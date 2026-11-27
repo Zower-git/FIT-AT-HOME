@@ -2425,7 +2425,7 @@ Store.onChange = () => {
 // Abertura do app instalado (PWA): o boneco corre, agacha, salta e faz flexão, 1 s cada. Um toque pula.
 // No Artefato, no navegador e com "reduzir movimento", não aparece.
 function intro() {
-  if (REDUCE || !(matchMedia('(display-mode: standalone)').matches || navigator.standalone)) return;
+  if (REDUCE || !window.PWA || !(matchMedia('(display-mode: standalone)').matches || navigator.standalone)) return;
   const SEG = 1000, figs = ['run', 'agacha_livre', 'agacha_salto', 'flex_chao'].map(id => Object.assign(makeFig(id), { ms: exAnim(id).ms }));
   const box = document.createElement('div'); box.className = 'intro'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = '<div class="intro-fig"></div><div class="intro-t">Virada 15</div>';
@@ -2443,6 +2443,6 @@ function intro() {
   raf = requestAnimationFrame(step);
 }
 
-applyPrefs(); route(); storeInit(); intro();
+applyPrefs(); route(); storeInit().then(() => { applyPrefs(); intro(); }); // intro depois dos ajustes salvos ("reduzir movimento")
 
 </script>

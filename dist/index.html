@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#FAF4F0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121011" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Virada 15">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#FAF4F0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121011" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Virada 15"><script>window.PWA = 1</script>
 <title>Virada 15</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -2426,7 +2426,7 @@ Store.onChange = () => {
 // Abertura do app instalado (PWA): o boneco corre, agacha, salta e faz flexão, 1 s cada. Um toque pula.
 // No Artefato, no navegador e com "reduzir movimento", não aparece.
 function intro() {
-  if (REDUCE || !(matchMedia('(display-mode: standalone)').matches || navigator.standalone)) return;
+  if (REDUCE || !window.PWA || !(matchMedia('(display-mode: standalone)').matches || navigator.standalone)) return;
   const SEG = 1000, figs = ['run', 'agacha_livre', 'agacha_salto', 'flex_chao'].map(id => Object.assign(makeFig(id), { ms: exAnim(id).ms }));
   const box = document.createElement('div'); box.className = 'intro'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = '<div class="intro-fig"></div><div class="intro-t">Virada 15</div>';
@@ -2444,7 +2444,7 @@ function intro() {
   raf = requestAnimationFrame(step);
 }
 
-applyPrefs(); route(); storeInit(); intro();
+applyPrefs(); route(); storeInit().then(() => { applyPrefs(); intro(); }); // intro depois dos ajustes salvos ("reduzir movimento")
 
 </script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));</script>

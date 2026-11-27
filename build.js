@@ -18,7 +18,8 @@ const head = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
   + '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">'
   + '<meta name="theme-color" content="#FAF4F0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121011" media="(prefers-color-scheme: dark)">'
   + '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'
-  + '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Virada 15">\n';
+  + '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Virada 15">'
+  + '<script>window.PWA = 1</script>\n'; // liga a abertura animada só nesta versão
 const index = head + html + "<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));</script>\n";
 fs.writeFileSync(path.join(dist, 'index.html'), index);
 const version = crypto.createHash('sha1').update(index).digest('hex').slice(0, 8);
