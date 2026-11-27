@@ -47,7 +47,7 @@ function fxStep(now) {
   FX.raf = FX.ps.length ? requestAnimationFrame(fxStep) : 0;
 }
 const burstAt = (el, n) => { if (!el) return; const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, n); };
-// Marcador das abas: desliza até a aba atual; some em Ajustes (nenhuma aba).
+// Marcador das abas: desliza até a aba atual.
 function placeInd() {
   const ind = $('.tab-ind'), a = $('.tabs a[aria-current="page"]');
   if (!ind) return;
@@ -221,8 +221,8 @@ function applyPrefs() {
   REDUCE = pr.motion === 'reduce' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   r.classList.toggle('calm', pr.motion === 'reduce');
 }
-const TABS = ['hoje', 'agenda', 'jornada', 'comida', 'saber', 'ajustes'];
-const VIEWS = { hoje: viewHoje, agenda: viewAgenda, jornada: viewJornada, comida: viewComida, saber: viewSaber, ajustes: viewAjustes };
+const TABS = ['hoje', 'agenda', 'jornada', 'comida', 'saber'];
+const VIEWS = { hoje: viewHoje, agenda: viewAgenda, jornada: viewJornada, comida: viewComida, saber: viewSaber };
 let renderedDay = '';
 function route() {
   let h = (location.hash || '#hoje').slice(1);
@@ -250,9 +250,11 @@ function render() {
   v.classList.toggle('enter', enter && !REDUCE);
   if (enter) { [...v.children].forEach((c, i) => c.style.setProperty('--i', i)); $$('[data-count]', v).forEach(countUp); }
   placeInd();
+  if (UI.cfg) { const sh = $('#sheet'), y = sh.scrollTop; sh.innerHTML = sheetCfg(st); sh.scrollTop = y; } // janela aberta acompanha a mudança
 }
-function openSheet(html) { $('#sheet').innerHTML = html; $('#sheet-wrap').hidden = false; const f = $('#sheet button'); f && f.focus(); }
-function closeSheet() { $('#sheet-wrap').hidden = true; $('#sheet').innerHTML = ''; }
+function openSheet(html) { UI.cfg = false; $('#sheet-wrap').classList.remove('mid'); $('#sheet').innerHTML = html; $('#sheet-wrap').hidden = false; const f = $('#sheet button'); f && f.focus(); }
+function openCfg() { if (!Store.st) return; openSheet(sheetCfg(Store.st)); UI.cfg = true; $('#sheet-wrap').classList.add('mid'); }
+function closeSheet() { UI.cfg = false; $('#sheet-wrap').hidden = true; $('#sheet').innerHTML = ''; }
 const dayObj = k => (Store.st.days[k] = Store.st.days[k] || {});
 function commit(opts) { save(); if (!opts || opts.render !== false) render(); }
 
@@ -264,7 +266,7 @@ function act(a, x, y, el) {
     case 'short': return startPlayer('treino', { short: true });
     case 'pausa': return startPlayer('pausa');
     case 'sug':
-      if (x === 'freqUp') { st.profile.freq = Math.min(5, st.profile.freq + 1); st.profile.days = DAY_PRESETS[st.profile.freq]; st.sugg.freqUp = addDays(today, 14); toast('Agora são ' + st.profile.freq + ' dias. Ajuste os dias em Ajustes.'); }
+      if (x === 'freqUp') { st.profile.freq = Math.min(5, st.profile.freq + 1); st.profile.days = DAY_PRESETS[st.profile.freq]; st.sugg.freqUp = addDays(today, 14); toast('Agora são ' + st.profile.freq + ' dias. Escolha os dias na engrenagem, em Ajustes.'); }
       if (x === 'kb') { st.prefs.kb = true; st.sugg.kb = today; toast('Kettlebell liberado nos treinos.'); }
       if (x === 'weigh') { location.hash = '#jornada'; setTimeout(() => { const i = $('#w-kg'); i && i.focus(); }, 80); return save(); }
       return commit();
@@ -284,7 +286,9 @@ function act(a, x, y, el) {
     case 'food': UI.food = x; return render();
     case 'meal': UI.meal = x; return render();
     case 'musc': UI.musc = x; return render();
-    case 'name': location.hash = '#ajustes'; setTimeout(() => { const i = $('#pf-name'); i && (i.scrollIntoView({ block: 'center' }), i.focus()); }, 80); return;
+    case 'name': UI.cfgTab = 'ajustes'; openCfg(); { const i = $('#pf-name'); i && i.focus(); } return;
+    case 'cfg': return openCfg();
+    case 'cfgtab': UI.cfgTab = x; $('#sheet').innerHTML = sheetCfg(st); $('#sheet').scrollTop = 0; return $(`[data-act="cfgtab:${x}"]`).focus();
     case 'pref': st.prefs[x] = y; applyPrefs(); return commit();
     case 'dow': { const n = Number(x), ds = st.profile.days, i = ds.indexOf(n);
       if (i >= 0) { if (ds.length <= 2) return toast('Mínimo de 2 dias por semana.'); ds.splice(i, 1); } else { if (ds.length >= 5) return toast('Máximo de 5 dias: o corpo precisa de descanso.'); ds.push(n); ds.sort(); }

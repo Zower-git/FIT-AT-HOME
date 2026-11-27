@@ -356,7 +356,7 @@ function viewComida(st) {
   const prt = (n, kind, g) => `<div class="row"><span>${n}</span><span class="num">≈ ${fmtInt(per(kind, g))} g</span></div>`;
   return `
   <div class="stack"><p class="eyebrow">Comida</p><h1>Comer bem sem virar a rotina do avesso</h1>
-  <p class="muted" style="max-width:68ch">${intro} <a href="#ajustes">Mudar em Configuração</a>.</p></div>
+  <p class="muted" style="max-width:68ch">${intro} <button class="linkish" data-act="cfg">Mudar em Configuração</button>.</p></div>
   <section class="stats">
     <div class="stat"><span class="v">${fmtInt(t.kcal)}</span><span class="k">kcal por dia, estimativa (gasto ~${fmtInt(t.tdee)} − 500${t.kcal > Math.round((t.tdee - 500) / 50) * 50 ? ", com piso de segurança" : ""})</span></div>
     <div class="stat"><span class="v">${t.pMin}–${t.pMax} g</span><span class="k">proteína por dia</span></div>
@@ -484,12 +484,27 @@ function lockWhy(st, e) {
   return 'fase 3';
 }
 
-// ---------- Ajustes ----------
-function viewAjustes(st) {
+// ---------- Configuração (janela da engrenagem, abas Ajustes, Áudio e Tema) ----------
+const CFG_TABS = [['ajustes', 'Ajustes', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'],
+  ['audio', 'Áudio', '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>'],
+  ['tema', 'Tema', '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>']];
+function sheetCfg(st) {
+  const tab = UI.cfgTab || 'ajustes';
+  return `<div class="cfg-head"><div class="row" style="border:0;padding:0"><h2 id="sheet-title">Configuração</h2><button class="icon-btn" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="seg cfg-tabs" role="tablist">${CFG_TABS.map(([id, n, ic]) => `<button role="tab" aria-selected="${tab === id}" aria-pressed="${tab === id}" data-act="cfgtab:${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div></div>
+  ${tab === 'audio' ? cfgAudio(st.prefs) : tab === 'tema' ? cfgTema(st.prefs) : cfgAjustes(st)}`;
+}
+const segBtns = (pr, key, opts) => opts.map(([v, n]) => `<button aria-pressed="${String(pr[key]) === String(v)}" data-act="pref:${key}:${v}">${n}</button>`).join('');
+const cfgAudio = pr => `<section class="stack" style="gap:0">
+    <label class="check"><input type="checkbox" data-pref="voice" ${pr.voice ? 'checked' : ''}><span><b>Voz guiando o treino</b><br><span class="muted small">Fala o nome do exercício e avisa a troca de lado</span></span></label>
+    <label class="check"><input type="checkbox" data-pref="beep" ${pr.beep ? 'checked' : ''}><span><b>Bipes nos 3 últimos segundos</b></span></label></section>`;
+const cfgTema = pr => `<section class="stack">
+    <div class="stack" style="gap:6px"><span class="small"><b>Cor</b></span><div class="seg">${segBtns(pr, 'palette', [['brasa', 'Brasa'], ['volt', 'Volt'], ['eletrico', 'Elétrico']])}</div></div>
+    <div class="stack" style="gap:6px"><span class="small"><b>Tema</b></span><div class="seg">${segBtns(pr, 'theme', [['auto', 'Igual ao Claude'], ['light', 'Claro'], ['dark', 'Escuro']])}</div></div>
+    <div class="stack" style="gap:6px"><span class="small"><b>Movimento</b></span><div class="seg">${segBtns(pr, 'motion', [['auto', 'Automático'], ['reduce', 'Reduzir movimento']])}</div></div></section>`;
+function cfgAjustes(st) {
   const p = st.profile, pr = st.prefs;
-  const segBtns = (key, opts) => opts.map(([v, n]) => `<button aria-pressed="${String(pr[key]) === String(v)}" data-act="pref:${key}:${v}">${n}</button>`).join('');
-  return `<div class="stack"><p class="eyebrow">Configuração</p><h1>Do seu jeito</h1></div>
-  <section class="stack"><h2>Perfil</h2>
+  return `<section class="stack"><h2>Perfil</h2>
     <div class="grid2" style="gap:12px">
       <label class="field">Como quer ser chamado<input id="pf-name" type="text" maxlength="24" autocomplete="given-name" placeholder="aparece na saudação" value="${esc(p.name || '')}"></label>
       <label class="field">Altura (cm)<input id="pf-h" type="number" inputmode="numeric" min="140" max="220" value="${p.h}"><span class="muted small" style="font-weight:500">Em centímetros, sem vírgula: 1,87 m = 187</span></label>
@@ -507,14 +522,7 @@ function viewAjustes(st) {
   <section class="stack"><h2>Dias de treino</h2>
     <div class="wrap">${DOW.map((d, i) => `<button class="chip" aria-pressed="${p.days.includes(i + 1)}" data-act="dow:${i + 1}">${d}</button>`).join('')}</div>
     <p class="muted small">${p.days.length} dias por semana. Comece com 3; o app sugere subir quando você cumprir 2 semanas seguidas.</p></section>
-  <section class="stack"><h2>Aparência</h2>
-    <div class="stack" style="gap:6px"><span class="small"><b>Cor</b></span><div class="seg">${segBtns('palette', [['brasa', 'Brasa'], ['volt', 'Volt'], ['eletrico', 'Elétrico']])}</div></div>
-    <div class="stack" style="gap:6px"><span class="small"><b>Tema</b></span><div class="seg">${segBtns('theme', [['auto', 'Igual ao Claude'], ['light', 'Claro'], ['dark', 'Escuro']])}</div></div>
-    <div class="stack" style="gap:6px"><span class="small"><b>Movimento</b></span><div class="seg">${segBtns('motion', [['auto', 'Automático'], ['reduce', 'Reduzir movimento']])}</div></div>
-  </section>
   <section class="stack" style="gap:0"><h2 style="padding-bottom:8px">Treino</h2>
-    <label class="check"><input type="checkbox" data-pref="voice" ${pr.voice ? 'checked' : ''}><span><b>Voz guiando o treino</b><br><span class="muted small">Fala o nome do exercício e avisa a troca de lado</span></span></label>
-    <label class="check"><input type="checkbox" data-pref="beep" ${pr.beep ? 'checked' : ''}><span><b>Bipes nos 3 últimos segundos</b></span></label>
     <label class="check"><input type="checkbox" data-pref="kb" ${pr.kb ? 'checked' : ''}><span><b>Tenho kettlebell</b><br><span class="muted small">Libera goblet, terra, remada e avanço com kettlebell e o treino Força K (ombro, costas, braços e core), que entra no rodízio${st.badges.kb ? '' : ' (recomendado depois de conquistar em Jornada)'}</span></span></label>
     ${pr.kb ? `<label class="field" style="padding-block:10px">Peso do kettlebell (kg)<input id="pf-kb" type="number" inputmode="numeric" min="4" max="48" value="${pr.kbKg}"></label>` : ''}
     <label class="check"><input type="checkbox" data-pref="extra" ${pr.extra ? 'checked' : ''} ${st.phase.n < 4 ? 'disabled' : ''}><span><b>Rodada extra (cerca de 19 min)</b><br><span class="muted small">${st.phase.n < 4 ? 'Liberada na fase 4' : 'Uma terceira rodada no circuito'}</span></span></label>
