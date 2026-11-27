@@ -1,0 +1,13 @@
+{
+  "name": "virada15",
+  "version": "1.0.0",
+  "description": "App de treino em casa e alimentação que roda como Artefato no claude.ai",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test.js",
+    "start": "node serve.js"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+app.tmp.js
+# arquivos locais (dados reais, rascunhos)
+local/
+# configuração de ferramentas de editor
+src/.impeccable/
