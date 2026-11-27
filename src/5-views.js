@@ -492,7 +492,8 @@ function sheetCfg(st) {
   const tab = UI.cfgTab || 'ajustes';
   return `<div class="cfg-head"><div class="row" style="border:0;padding:0"><h2 id="sheet-title">Configuração</h2><button class="icon-btn" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="seg cfg-tabs" role="tablist">${CFG_TABS.map(([id, n, ic]) => `<button role="tab" aria-selected="${tab === id}" aria-pressed="${tab === id}" data-act="cfgtab:${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div></div>
-  ${tab === 'audio' ? cfgAudio(st.prefs) : tab === 'tema' ? cfgTema(st.prefs) : cfgAjustes(st)}`;
+  ${tab === 'audio' ? cfgAudio(st.prefs) : tab === 'tema' ? cfgTema(st.prefs) : cfgAjustes(st)}
+  <p class="muted small">Versão ${APP_VERSION}. Em beta: o app ainda está em testes: pode mudar e ter erros, então copie um backup de vez em quando.</p>`;
 }
 const segBtns = (pr, key, opts) => opts.map(([v, n]) => `<button aria-pressed="${String(pr[key]) === String(v)}" data-act="pref:${key}:${v}">${n}</button>`).join('');
 const cfgAudio = pr => `<section class="stack" style="gap:0">
@@ -533,8 +534,7 @@ function cfgAjustes(st) {
     <textarea id="in-backup" hidden placeholder="Cole aqui o backup e toque em Restaurar"></textarea>
     <div id="backup-actions" class="wrap" hidden><button class="btn primary" data-act="restore-go">Restaurar</button></div>
     <div id="reset-confirm" class="note" hidden><div class="stack" style="gap:8px"><p>Apagar treinos, pesos e hábitos? Isso não tem volta.</p><div class="wrap"><button class="btn" data-act="reset-go" style="color:var(--bad)">Apagar de vez</button><button class="btn" data-act="reset-no">Cancelar</button></div></div></div>
-  </section>
-  <p class="muted small">Versão ${APP_VERSION}. Em beta: o app ainda está em testes: pode mudar e ter erros, então copie um backup de vez em quando.</p>`;
+  </section>`;
 }
 
 // Trilha: ordem sugerida das telas, com Voltar/Avançar no topo (compacto) e no fim (botões grandes).

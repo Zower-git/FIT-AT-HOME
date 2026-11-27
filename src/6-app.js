@@ -226,9 +226,11 @@ const VIEWS = { hoje: viewHoje, agenda: viewAgenda, jornada: viewJornada, comida
 let renderedDay = '';
 function route() {
   let h = (location.hash || '#hoje').slice(1);
+  if (h === 'ajustes') { h = 'hoje'; try { history.replaceState(null, '', '#hoje'); } catch (e) {} UI.wantCfg = true; }
   if (h === 'poses') { UI.saber = 'ex'; UI.frames = true; h = 'saber'; }
   UI.tab = TABS.includes(h) ? h : 'hoje';
   UI.enter = true; render(); window.scrollTo(0, 0);
+  if (UI.wantCfg && Store.st) { UI.wantCfg = false; openCfg(); }
 }
 let shownData = false;
 function render() {
@@ -250,7 +252,7 @@ function render() {
   v.classList.toggle('enter', enter && !REDUCE);
   if (enter) { [...v.children].forEach((c, i) => c.style.setProperty('--i', i)); $$('[data-count]', v).forEach(countUp); }
   placeInd();
-  if (UI.cfg) { const sh = $('#sheet'), y = sh.scrollTop; sh.innerHTML = sheetCfg(st); sh.scrollTop = y; } // janela aberta acompanha a mudança
+  if (UI.cfg) { if (!st) closeSheet(); else { const sh = $('#sheet'), y = sh.scrollTop; sh.innerHTML = sheetCfg(st); sh.scrollTop = y; } } // janela aberta acompanha a mudança
 }
 function openSheet(html) { UI.cfg = false; $('#sheet-wrap').classList.remove('mid'); $('#sheet').innerHTML = html; $('#sheet-wrap').hidden = false; const f = $('#sheet button'); f && f.focus(); }
 function openCfg() { if (!Store.st) return; openSheet(sheetCfg(Store.st)); UI.cfg = true; $('#sheet-wrap').classList.add('mid'); }
@@ -448,4 +450,4 @@ function intro() {
   raf = requestAnimationFrame(step);
 }
 
-applyPrefs(); route(); storeInit().then(() => { applyPrefs(); intro(); }); // intro depois dos ajustes salvos ("reduzir movimento")
+applyPrefs(); route(); storeInit().then(() => { applyPrefs(); if (UI.wantCfg) { UI.wantCfg = false; openCfg(); } intro(); }); // intro depois dos ajustes salvos ("reduzir movimento")

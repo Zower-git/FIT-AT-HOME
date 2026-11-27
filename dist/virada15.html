@@ -349,7 +349,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 
 <script>
 // Versão mostrada no fim de Configuração; o build troca pelo número do package.json mais um código do conteúdo.
-const APP_VERSION = '0.9.0 beta (b742480)';
+const APP_VERSION = '0.9.0 beta (0ca866b)';
 // ===== 2-data.js — movimentos, exercícios, treinos, fases, conteúdo =====
 // Poses: h = quadril [x,y]; t = ângulo do tronco (graus, 0 = direita, -90 = para cima);
 // a = alvo das mãos [perto, longe]; l = alvo dos tornozelos [perto, longe]; f = ângulo dos pés;
@@ -1947,7 +1947,8 @@ function sheetCfg(st) {
   const tab = UI.cfgTab || 'ajustes';
   return `<div class="cfg-head"><div class="row" style="border:0;padding:0"><h2 id="sheet-title">Configuração</h2><button class="icon-btn" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="seg cfg-tabs" role="tablist">${CFG_TABS.map(([id, n, ic]) => `<button role="tab" aria-selected="${tab === id}" aria-pressed="${tab === id}" data-act="cfgtab:${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div></div>
-  ${tab === 'audio' ? cfgAudio(st.prefs) : tab === 'tema' ? cfgTema(st.prefs) : cfgAjustes(st)}`;
+  ${tab === 'audio' ? cfgAudio(st.prefs) : tab === 'tema' ? cfgTema(st.prefs) : cfgAjustes(st)}
+  <p class="muted small">Versão ${APP_VERSION}. Em beta: o app ainda está em testes: pode mudar e ter erros, então copie um backup de vez em quando.</p>`;
 }
 const segBtns = (pr, key, opts) => opts.map(([v, n]) => `<button aria-pressed="${String(pr[key]) === String(v)}" data-act="pref:${key}:${v}">${n}</button>`).join('');
 const cfgAudio = pr => `<section class="stack" style="gap:0">
@@ -1988,8 +1989,7 @@ function cfgAjustes(st) {
     <textarea id="in-backup" hidden placeholder="Cole aqui o backup e toque em Restaurar"></textarea>
     <div id="backup-actions" class="wrap" hidden><button class="btn primary" data-act="restore-go">Restaurar</button></div>
     <div id="reset-confirm" class="note" hidden><div class="stack" style="gap:8px"><p>Apagar treinos, pesos e hábitos? Isso não tem volta.</p><div class="wrap"><button class="btn" data-act="reset-go" style="color:var(--bad)">Apagar de vez</button><button class="btn" data-act="reset-no">Cancelar</button></div></div></div>
-  </section>
-  <p class="muted small">Versão ${APP_VERSION}. Em beta: o app ainda está em testes: pode mudar e ter erros, então copie um backup de vez em quando.</p>`;
+  </section>`;
 }
 
 // Trilha: ordem sugerida das telas, com Voltar/Avançar no topo (compacto) e no fim (botões grandes).
@@ -2242,9 +2242,11 @@ const VIEWS = { hoje: viewHoje, agenda: viewAgenda, jornada: viewJornada, comida
 let renderedDay = '';
 function route() {
   let h = (location.hash || '#hoje').slice(1);
+  if (h === 'ajustes') { h = 'hoje'; try { history.replaceState(null, '', '#hoje'); } catch (e) {} UI.wantCfg = true; }
   if (h === 'poses') { UI.saber = 'ex'; UI.frames = true; h = 'saber'; }
   UI.tab = TABS.includes(h) ? h : 'hoje';
   UI.enter = true; render(); window.scrollTo(0, 0);
+  if (UI.wantCfg && Store.st) { UI.wantCfg = false; openCfg(); }
 }
 let shownData = false;
 function render() {
@@ -2266,7 +2268,7 @@ function render() {
   v.classList.toggle('enter', enter && !REDUCE);
   if (enter) { [...v.children].forEach((c, i) => c.style.setProperty('--i', i)); $$('[data-count]', v).forEach(countUp); }
   placeInd();
-  if (UI.cfg) { const sh = $('#sheet'), y = sh.scrollTop; sh.innerHTML = sheetCfg(st); sh.scrollTop = y; } // janela aberta acompanha a mudança
+  if (UI.cfg) { if (!st) closeSheet(); else { const sh = $('#sheet'), y = sh.scrollTop; sh.innerHTML = sheetCfg(st); sh.scrollTop = y; } } // janela aberta acompanha a mudança
 }
 function openSheet(html) { UI.cfg = false; $('#sheet-wrap').classList.remove('mid'); $('#sheet').innerHTML = html; $('#sheet-wrap').hidden = false; const f = $('#sheet button'); f && f.focus(); }
 function openCfg() { if (!Store.st) return; openSheet(sheetCfg(Store.st)); UI.cfg = true; $('#sheet-wrap').classList.add('mid'); }
@@ -2464,6 +2466,6 @@ function intro() {
   raf = requestAnimationFrame(step);
 }
 
-applyPrefs(); route(); storeInit().then(() => { applyPrefs(); intro(); }); // intro depois dos ajustes salvos ("reduzir movimento")
+applyPrefs(); route(); storeInit().then(() => { applyPrefs(); if (UI.wantCfg) { UI.wantCfg = false; openCfg(); } intro(); }); // intro depois dos ajustes salvos ("reduzir movimento")
 
 </script>
