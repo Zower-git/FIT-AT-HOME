@@ -97,12 +97,12 @@ function viewHoje(st) {
   </section>
   <section class="stack" style="gap:0"><h2 style="padding-bottom:4px">${works.length} exercícios</h2>
     <div class="exlist">${works.map(i => { const lad = LADDERS[i.pat], lv = lad.indexOf(ALT_OF[i.ex] || i.ex) + 1;
-      return `<div class="row"><span>${esc(LIB[i.ex].n)}</span><span class="lv num">${PAT_NAME[i.pat]}, nível ${lv} de ${lad.length}</span></div>`; }).join('')}</div>
+      return `<div class="row top"><span>${esc(LIB[i.ex].n)}</span><span class="lv num">${PAT_NAME[i.pat]}, nível ${lv} de ${lad.length}</span></div>`; }).join('')}</div>
   </section>
   <section class="stack">
     <div class="row" style="border:0;padding:0"><h2>Esta semana</h2><a href="#agenda" class="btn ghost">Ver agenda</a></div>
     <div class="week">${weekDays}</div>
-    <div class="stack" style="gap:6px"><div class="row" style="border:0;padding:0"><span class="small"><b class="num" data-count>${mins}</b> de 150 min ativos</span><span class="small muted">treinos + caminhadas + pausas</span></div>
+    <div class="stack" style="gap:6px"><div class="row" style="padding:0;flex-wrap:wrap;gap:2px 12px"><span class="small"><b class="num" data-count>${mins}</b> de 150 min ativos</span><span class="small muted">treinos + caminhadas + pausas</span></div>
       <div class="meter"><i style="width:${Math.min(100, mins / 1.5)}%"></i></div></div>
   </section>
   <section class="grid2">
@@ -158,7 +158,7 @@ function viewAgenda(st) {
     <div class="legend"><span><i style="background:var(--accent)"></i>feito</span><span><i style="box-shadow:inset 0 0 0 2px var(--bad)"></i>faltou</span><span><i style="box-shadow:inset 0 0 0 2px var(--line)"></i>planejado</span><span><i style="box-shadow:inset 0 0 0 2px var(--muted)"></i>falta justificada</span><span>pontinhos = hábitos</span></div>
   </section>
   <section class="stack"><h2>Treinos do mês</h2>
-    ${inMonth.length ? `<div>${inMonth.map(s => `<div class="row"><span>${esc(longDate(s.d))}</span><span class="muted small">${WORKOUTS[s.w] ? WORKOUTS[s.w].n : 'Treino'}${s.short ? ' (7 min)' : ''} · ${s.min} min${s.r ? ' · ' + ratingName[s.r] : ''}${s.manual ? ' · marcado à mão' : ''}</span></div>`).join('')}</div>` : '<p class="muted">Nenhum treino neste mês ainda. O primeiro é o mais importante.</p>'}
+    ${inMonth.length ? `<div>${inMonth.map(s => `<div class="row"><span>${esc(longDate(s.d))}<span class="sub muted small">${WORKOUTS[s.w] ? WORKOUTS[s.w].n : 'Treino'}${s.short ? ' (7 min)' : ''} · ${s.min} min${s.r ? ' · ' + ratingName[s.r] : ''}${s.manual ? ' · marcado à mão' : ''}</span></span></div>`).join('')}</div>` : '<p class="muted">Nenhum treino neste mês ainda. O primeiro é o mais importante.</p>'}
   </section>`;
 }
 function sheetDay(st, k) {
@@ -229,11 +229,11 @@ function viewJornada(st) {
       <button class="btn primary" type="submit">Registrar</button>
     </form>
     <p class="muted small">Cintura: fita na altura do umbigo, sem apertar. Ela costuma cair antes da balança.</p>
-    <div>${ws.slice(0, 6).map(w => `<div class="row"><span class="num">${esc(longDate(w.d))}</span><span class="wrap" style="align-items:center"><b class="num">${fmt1(w.kg)} kg${w.cm ? ' · ' + fmt1(w.cm) + ' cm' : ''}</b><button class="btn ghost" data-act="delw:${w.d}" aria-label="Apagar pesagem de ${esc(longDate(w.d))}">×</button></span></div>`).join('')}</div>
+    <div style="max-width:640px">${ws.slice(0, 6).map(w => `<div class="row top"><span class="num" style="padding-top:10px">${esc(longDate(w.d))}</span><span class="wrap" style="align-items:flex-start;flex-wrap:nowrap;flex:none"><span class="end num" style="padding-top:10px"><b>${fmt1(w.kg)} kg</b>${w.cm ? '<span class="muted small">cintura ' + fmt1(w.cm) + ' cm</span>' : ''}</span><button class="btn ghost" data-act="delw:${w.d}" aria-label="Apagar pesagem de ${esc(longDate(w.d))}">×</button></span></div>`).join('')}</div>
   </section>
   <section class="stack"><h2>Marcos</h2>
-    <div>${milestones(p).map(m => { const got = kg <= m.kg;
-      return `<div class="row"><span>${got ? '<b>✓</b> ' : ''}${esc(m.n)}</span><span class="num ${got ? '' : 'muted'}">${fmt1(m.kg)} kg${got ? '' : ' · faltam ' + fmt1(kg - m.kg)}</span></div>`; }).join('')}</div>
+    <div style="max-width:640px">${milestones(p).map(m => { const got = kg <= m.kg;
+      return `<div class="row top"><span>${got ? '<b>✓</b> ' : ''}${esc(m.n)}</span><span class="end num"><b>${fmt1(m.kg)} kg</b><span class="muted small">${got ? 'alcançado' : 'faltam ' + fmt1(kg - m.kg) + ' kg'}</span></span></div>`; }).join('')}</div>
   </section>
   <section class="stack"><h2>Conquistas</h2>
     <div class="badges">${BADGES.map(([id, n]) => `<div class="badge${st.badges[id] ? ' got' : ''}"><span class="m">${st.badges[id] ? ICON.check : ICON.lock}</span><span>${esc(n)}</span></div>`).join('')}</div>
@@ -398,7 +398,7 @@ function viewComida(st) {
       ${prt('Iogurte natural (150 g)', 'iogurte', 150)}
       ${prt('1 fatia de queijo minas frescal (30 g)', 'queijo', 30)}
       ${prt('100 g de tofu', 'tofu', 100)}
-      <div class="row"><span>Leite, whey, iogurte grego</span><span class="muted">veja o rótulo</span></div>
+      <div class="row"><span>Leite, whey, iogurte grego</span><span class="num muted">veja o rótulo</span></div>
     </div>
     <p class="muted small">Valores da Tabela TACO (Unicamp) e pesos de medidas caseiras da UFG.</p>
   </section>

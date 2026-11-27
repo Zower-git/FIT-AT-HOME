@@ -111,6 +111,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stack-lg{display:flex;flex-direction:column;gap:20px}
 .row{display:flex;align-items:center;gap:12px;justify-content:space-between;padding-block:12px;min-width:0}
 .row > *{min-width:0}
+/* Linha com texto que quebra: tudo alinha pelo topo; o valor da direita fica empilhado e alinhado à direita, sem quebrar no meio. */
+.row.top{align-items:flex-start}
+/* Valor curto na ponta direita (≈ 7 g, 106,6 kg): não quebra e fica na mesma linha de base do texto da esquerda. */
+.row:has(> .num:last-child){align-items:baseline}
+.row > .num:last-child{flex:none;white-space:nowrap;text-align:right}
+.row .sub{display:block}
+.row .end{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
 .wrap{display:flex;flex-wrap:wrap;gap:8px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
 
@@ -163,7 +170,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 @media (max-width:720px){.hero{grid-template-columns:1fr}}
 .hero-fig{background:var(--sel);border-radius:20px;aspect-ratio:6/5;max-width:100%;display:grid;place-items:center;overflow:hidden}
 .hero-fig svg{width:100%;height:100%}
-.exlist{display:flex;flex-direction:column}
+.exlist{display:flex;flex-direction:column;max-width:640px}
 .exlist .row{padding-block:9px}
 .exlist .lv{font-size:12px;color:var(--muted);white-space:nowrap}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
