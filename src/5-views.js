@@ -48,7 +48,7 @@ function viewSetup() {
     <form id="f-setup" class="stack">
       <div class="grid2" style="gap:12px">
         <label class="field">Como quer ser chamado<input id="su-name" type="text" maxlength="24" autocomplete="given-name" placeholder="opcional"></label>
-        <label class="field">Altura (cm)<input id="su-h" type="number" inputmode="numeric" min="140" max="220" placeholder="ex.: 170" required></label>
+        <label class="field">Altura (cm)<input id="su-h" type="number" inputmode="numeric" min="140" max="220" placeholder="ex.: 170" required><span class="muted small" style="font-weight:500">Em centímetros, sem vírgula: 1,87 m = 187</span></label>
         <label class="field">Idade<input id="su-age" type="number" inputmode="numeric" min="16" max="90" placeholder="ex.: 35" required></label>
         <label class="field">Peso hoje (kg)<input id="su-w" type="number" inputmode="decimal" step="0.1" min="40" max="250" required></label>
         <label class="field">Sexo<select id="su-sex"><option value="m">Masculino</option><option value="f">Feminino</option></select></label>
@@ -492,7 +492,7 @@ function viewAjustes(st) {
   <section class="stack"><h2>Perfil</h2>
     <div class="grid2" style="gap:12px">
       <label class="field">Como quer ser chamado<input id="pf-name" type="text" maxlength="24" autocomplete="given-name" placeholder="aparece na saudação" value="${esc(p.name || '')}"></label>
-      <label class="field">Altura (cm)<input id="pf-h" type="number" inputmode="numeric" min="140" max="220" value="${p.h}"></label>
+      <label class="field">Altura (cm)<input id="pf-h" type="number" inputmode="numeric" min="140" max="220" value="${p.h}"><span class="muted small" style="font-weight:500">Em centímetros, sem vírgula: 1,87 m = 187</span></label>
       <label class="field">Idade<input id="pf-age" type="number" inputmode="numeric" min="16" max="90" value="${p.age}"></label>
       <label class="field">Peso inicial (kg)<input id="pf-w0" type="number" inputmode="decimal" step="0.1" value="${p.w0}"></label>
       <label class="field">Início do plano<input id="pf-start" type="date" value="${p.start}"></label>

@@ -1,6 +1,6 @@
 // Guarda o app para abrir sem internet. Com internet, busca sempre a versão nova primeiro.
 // O build troca o marcador de versão abaixo por um código do HTML, então cada versão nova apaga o cache antigo.
-const CACHE = 'virada15-c6eb7de2';
+const CACHE = 'virada15-8a05e914';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

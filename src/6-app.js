@@ -329,7 +329,9 @@ document.addEventListener('click', e => {
   const parts = b.dataset.act.split(':'); act(parts[0], parts[1], parts[2], b);
 });
 document.addEventListener('change', e => {
-  const t = e.target, st = Store.st; if (!st) return;
+  const t = e.target, st = Store.st;
+  if ((t.id === 'su-h' || t.id === 'pf-h') && t.value > 0 && t.value < 3) t.value = Math.round(t.value * 100); // 1,87 (metros) vira 187
+  if (!st) return;
   const today = todayKey(), num = v => v === '' ? 0 : Math.max(0, Number(v));
   if (t.id === 'in-steps') {
     const d = dayObj(today), goal = stepsTarget(st, today), before = d.steps || 0;
