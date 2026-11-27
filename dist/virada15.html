@@ -321,7 +321,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
     <a class="brand" href="#hoje" aria-label="Virada 15, ir para o início"><span class="logo" aria-hidden="true">V15</span><span class="brand-name">Virada 15</span></a>
     <span id="sync" class="sync" aria-live="polite"></span>
     <a class="btn ghost home" href="#hoje" data-tab="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Início</a>
-    <a class="icon-btn" href="#ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></a>
+    <a class="icon-btn" href="#ajustes" aria-label="Configuração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 9.1L19.4 10.1L21.9 10.3L21.9 13.7L19.4 13.9L19 14.9L18.5 15.9L20.2 17.8L17.8 20.2L15.9 18.5L14.9 19L13.9 19.4L13.7 21.9L10.3 21.9L10.1 19.4L9.1 19L8.1 18.5L6.2 20.2L3.8 17.8L5.5 15.9L5 14.9L4.6 13.9L2.1 13.7L2.1 10.3L4.6 10.1L5 9.1L5.5 8.1L3.8 6.2L6.2 3.8L8.1 5.5L9.1 5L10.1 4.6L10.3 2.1L13.7 2.1L13.9 4.6L14.9 5L15.9 5.5L17.8 3.8L20.2 6.2L18.5 8.1Z"/><circle cx="12" cy="12" r="3"/></svg></a>
   </header>
   <nav class="tabs" aria-label="Seções"><i class="tab-ind" aria-hidden="true"></i>
     <a href="#hoje" data-tab="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Hoje</span></a>
@@ -344,6 +344,8 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
+// Versão mostrada no fim de Configuração; o build troca pelo número do package.json mais um código do conteúdo.
+const APP_VERSION = '0.9.0 beta (f387911)';
 // ===== 2-data.js — movimentos, exercícios, treinos, fases, conteúdo =====
 // Poses: h = quadril [x,y]; t = ângulo do tronco (graus, 0 = direita, -90 = para cima);
 // a = alvo das mãos [perto, longe]; l = alvo dos tornozelos [perto, longe]; f = ângulo dos pés;
@@ -1435,7 +1437,7 @@ async function flush(retry) {
     const code = e && e.code;
     if (code === 'unavailable' && !retry) { Store.writing = false; setTimeout(() => flush(true), 800 + Math.random() * 1200); return; }
     if (code === 'invalid_argument' || code === 'not_granted' || code === 'revoked') { Store.mode = 'local'; saveLocal(); setSync('Salvo só neste aparelho'); }
-    else if (code === 'quota_exceeded') setSync('Espaço de dados cheio. Copie um backup em Ajustes.');
+    else if (code === 'quota_exceeded') setSync('Espaço de dados cheio. Copie um backup em Configuração.');
     else setSync('Não foi possível salvar agora');
   }
   Store.writing = false;
@@ -1493,7 +1495,7 @@ function foodFields(pre, f) {
 function viewSetup() {
   return `<div class="stack-lg" style="max-width:560px">
     <div class="stack"><p class="eyebrow">Começar</p><h1>Seu plano de 15 minutos</h1>
-    <p class="muted">Preencha uma vez. Dá para mudar depois em Ajustes.</p></div>
+    <p class="muted">Preencha uma vez. Dá para mudar depois em Configuração.</p></div>
     <form id="f-setup" class="stack">
       <div class="grid2" style="gap:12px">
         <label class="field">Como quer ser chamado<input id="su-name" type="text" maxlength="24" autocomplete="given-name" placeholder="opcional"></label>
@@ -1805,7 +1807,7 @@ function viewComida(st) {
   const prt = (n, kind, g) => `<div class="row"><span>${n}</span><span class="num">≈ ${fmtInt(per(kind, g))} g</span></div>`;
   return `
   <div class="stack"><p class="eyebrow">Comida</p><h1>Comer bem sem virar a rotina do avesso</h1>
-  <p class="muted" style="max-width:68ch">${intro} <a href="#ajustes">Mudar em Ajustes</a>.</p></div>
+  <p class="muted" style="max-width:68ch">${intro} <a href="#ajustes">Mudar em Configuração</a>.</p></div>
   <section class="stats">
     <div class="stat"><span class="v">${fmtInt(t.kcal)}</span><span class="k">kcal por dia, estimativa (gasto ~${fmtInt(t.tdee)} − 500${t.kcal > Math.round((t.tdee - 500) / 50) * 50 ? ", com piso de segurança" : ""})</span></div>
     <div class="stat"><span class="v">${t.pMin}–${t.pMax} g</span><span class="k">proteína por dia</span></div>
@@ -1937,7 +1939,7 @@ function lockWhy(st, e) {
 function viewAjustes(st) {
   const p = st.profile, pr = st.prefs;
   const segBtns = (key, opts) => opts.map(([v, n]) => `<button aria-pressed="${String(pr[key]) === String(v)}" data-act="pref:${key}:${v}">${n}</button>`).join('');
-  return `<div class="stack"><p class="eyebrow">Ajustes</p><h1>Do seu jeito</h1></div>
+  return `<div class="stack"><p class="eyebrow">Configuração</p><h1>Do seu jeito</h1></div>
   <section class="stack"><h2>Perfil</h2>
     <div class="grid2" style="gap:12px">
       <label class="field">Como quer ser chamado<input id="pf-name" type="text" maxlength="24" autocomplete="given-name" placeholder="aparece na saudação" value="${esc(p.name || '')}"></label>
@@ -1974,7 +1976,8 @@ function viewAjustes(st) {
     <textarea id="in-backup" hidden placeholder="Cole aqui o backup e toque em Restaurar"></textarea>
     <div id="backup-actions" class="wrap" hidden><button class="btn primary" data-act="restore-go">Restaurar</button></div>
     <div id="reset-confirm" class="note" hidden><div class="stack" style="gap:8px"><p>Apagar treinos, pesos e hábitos? Isso não tem volta.</p><div class="wrap"><button class="btn" data-act="reset-go" style="color:var(--bad)">Apagar de vez</button><button class="btn" data-act="reset-no">Cancelar</button></div></div></div>
-  </section>`;
+  </section>
+  <p class="muted small">Versão ${APP_VERSION}. Em beta: o app ainda está em testes: pode mudar e ter erros, então copie um backup de vez em quando.</p>`;
 }
 
 // Trilha: ordem sugerida das telas, com Voltar/Avançar no topo (compacto) e no fim (botões grandes).

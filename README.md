@@ -3,7 +3,7 @@
 App de treino em casa e alimentação, feito para rodar como Artefato no [claude.ai](https://claude.ai). É um arquivo HTML só, sem servidor e sem dependências.
 
 - Treinos curtos com o peso do corpo (e kettlebell, se tiver), com níveis que sobem ou descem conforme a pessoa avalia cada exercício.
-- Cadastro com rotina de exercício, triagem de saúde (PAR-Q+) e rotina alimentar; tudo editável depois em Ajustes.
+- Cadastro com rotina de exercício, triagem de saúde (PAR-Q+) e rotina alimentar; tudo editável depois em Configuração.
 - Metas de kcal e proteína e porções em gramas calculadas pelo perfil de cada pessoa.
 - Cada pessoa logada no claude.ai tem os próprios dados, privados. Sem login, os dados ficam só no aparelho.
 
@@ -16,7 +16,7 @@ O mesmo app também roda como app instalável (PWA), publicado no GitHub Pages: 
 - **Android (Chrome):** abra o link e toque em "Instalar app" (ou menu ⋮ → "Adicionar à tela inicial").
 - **iPhone (Safari):** abra o link, toque em Compartilhar → "Adicionar à Tela de Início".
 
-Instalado, ele abre em tela cheia, com uma abertura animada, e funciona sem internet. Os dados ficam só naquele aparelho, separados dos dados do Artefato: para levar de um para o outro, use "Copiar backup" e "Colar backup" em Ajustes.
+Instalado, ele abre em tela cheia, com uma abertura animada, e funciona sem internet. Os dados ficam só naquele aparelho, separados dos dados do Artefato: para levar de um para o outro, use "Copiar backup" e "Colar backup" em Configuração.
 
 ## Como rodar
 
@@ -60,7 +60,7 @@ Publicar `dist/virada15.html` como Artefato no claude.ai com estas permissões (
 ]},"user":{}}
 ```
 
-Os dados de cada pessoa ficam em `data/users/<id>/state`, dentro do Artefato, e nunca neste repositório. Se o Artefato for excluído, os dados vão junto; o botão "Copiar backup" em Ajustes guarda uma cópia.
+Os dados de cada pessoa ficam em `data/users/<id>/state`, dentro do Artefato, e nunca neste repositório. Se o Artefato for excluído, os dados vão junto; o botão "Copiar backup" em Configuração guarda uma cópia.
 
 ## Aviso
 

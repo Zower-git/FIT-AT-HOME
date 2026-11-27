@@ -44,7 +44,7 @@ function foodFields(pre, f) {
 function viewSetup() {
   return `<div class="stack-lg" style="max-width:560px">
     <div class="stack"><p class="eyebrow">Começar</p><h1>Seu plano de 15 minutos</h1>
-    <p class="muted">Preencha uma vez. Dá para mudar depois em Ajustes.</p></div>
+    <p class="muted">Preencha uma vez. Dá para mudar depois em Configuração.</p></div>
     <form id="f-setup" class="stack">
       <div class="grid2" style="gap:12px">
         <label class="field">Como quer ser chamado<input id="su-name" type="text" maxlength="24" autocomplete="given-name" placeholder="opcional"></label>
@@ -356,7 +356,7 @@ function viewComida(st) {
   const prt = (n, kind, g) => `<div class="row"><span>${n}</span><span class="num">≈ ${fmtInt(per(kind, g))} g</span></div>`;
   return `
   <div class="stack"><p class="eyebrow">Comida</p><h1>Comer bem sem virar a rotina do avesso</h1>
-  <p class="muted" style="max-width:68ch">${intro} <a href="#ajustes">Mudar em Ajustes</a>.</p></div>
+  <p class="muted" style="max-width:68ch">${intro} <a href="#ajustes">Mudar em Configuração</a>.</p></div>
   <section class="stats">
     <div class="stat"><span class="v">${fmtInt(t.kcal)}</span><span class="k">kcal por dia, estimativa (gasto ~${fmtInt(t.tdee)} − 500${t.kcal > Math.round((t.tdee - 500) / 50) * 50 ? ", com piso de segurança" : ""})</span></div>
     <div class="stat"><span class="v">${t.pMin}–${t.pMax} g</span><span class="k">proteína por dia</span></div>
@@ -488,7 +488,7 @@ function lockWhy(st, e) {
 function viewAjustes(st) {
   const p = st.profile, pr = st.prefs;
   const segBtns = (key, opts) => opts.map(([v, n]) => `<button aria-pressed="${String(pr[key]) === String(v)}" data-act="pref:${key}:${v}">${n}</button>`).join('');
-  return `<div class="stack"><p class="eyebrow">Ajustes</p><h1>Do seu jeito</h1></div>
+  return `<div class="stack"><p class="eyebrow">Configuração</p><h1>Do seu jeito</h1></div>
   <section class="stack"><h2>Perfil</h2>
     <div class="grid2" style="gap:12px">
       <label class="field">Como quer ser chamado<input id="pf-name" type="text" maxlength="24" autocomplete="given-name" placeholder="aparece na saudação" value="${esc(p.name || '')}"></label>
@@ -525,7 +525,8 @@ function viewAjustes(st) {
     <textarea id="in-backup" hidden placeholder="Cole aqui o backup e toque em Restaurar"></textarea>
     <div id="backup-actions" class="wrap" hidden><button class="btn primary" data-act="restore-go">Restaurar</button></div>
     <div id="reset-confirm" class="note" hidden><div class="stack" style="gap:8px"><p>Apagar treinos, pesos e hábitos? Isso não tem volta.</p><div class="wrap"><button class="btn" data-act="reset-go" style="color:var(--bad)">Apagar de vez</button><button class="btn" data-act="reset-no">Cancelar</button></div></div></div>
-  </section>`;
+  </section>
+  <p class="muted small">Versão ${APP_VERSION}. Em beta: o app ainda está em testes: pode mudar e ter erros, então copie um backup de vez em quando.</p>`;
 }
 
 // Trilha: ordem sugerida das telas, com Voltar/Avançar no topo (compacto) e no fim (botões grandes).

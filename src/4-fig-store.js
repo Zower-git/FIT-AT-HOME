@@ -190,7 +190,7 @@ async function flush(retry) {
     const code = e && e.code;
     if (code === 'unavailable' && !retry) { Store.writing = false; setTimeout(() => flush(true), 800 + Math.random() * 1200); return; }
     if (code === 'invalid_argument' || code === 'not_granted' || code === 'revoked') { Store.mode = 'local'; saveLocal(); setSync('Salvo só neste aparelho'); }
-    else if (code === 'quota_exceeded') setSync('Espaço de dados cheio. Copie um backup em Ajustes.');
+    else if (code === 'quota_exceeded') setSync('Espaço de dados cheio. Copie um backup em Configuração.');
     else setSync('Não foi possível salvar agora');
   }
   Store.writing = false;

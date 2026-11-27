@@ -1,3 +1,5 @@
+// Versão mostrada no fim de Configuração; o build troca pelo número do package.json mais um código do conteúdo.
+const APP_VERSION = '__APP_VERSION__';
 // ===== 2-data.js — movimentos, exercícios, treinos, fases, conteúdo =====
 // Poses: h = quadril [x,y]; t = ângulo do tronco (graus, 0 = direita, -90 = para cima);
 // a = alvo das mãos [perto, longe]; l = alvo dos tornozelos [perto, longe]; f = ângulo dos pés;

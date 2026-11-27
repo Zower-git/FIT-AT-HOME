@@ -5,7 +5,9 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const S = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 const font = f => fs.readFileSync(path.join(__dirname, 'fonts', f), 'utf8').trim();
 const dist = path.join(__dirname, 'dist'), pwa = path.join(__dirname, 'pwa');
-const js = ['2-data.js', '3-logic.js', '4-fig-store.js', '5-views.js', '6-app.js'].map(S).join('\n');
+const src = ['2-data.js', '3-logic.js', '4-fig-store.js', '5-views.js', '6-app.js'].map(S).join('\n');
+// Versão = package.json + código do conteúdo: muda sozinho a cada mudança e mostra se o celular já atualizou.
+const js = src.replace('__APP_VERSION__', require('./package.json').version + ' beta (' + crypto.createHash('sha1').update(src).digest('hex').slice(0, 7) + ')');
 fs.writeFileSync(path.join(__dirname, 'app.tmp.js'), js); // para conferir a sintaxe com node --check
 const html = S('1-shell.html').replace('__INTER_B64__', font('inter.b64')).replace('__ARCHIVO_B64__', font('archivo.b64'))
   + '\n<script>\n' + js.replace(/<\/script/gi, '<\/script') + '\n</script>\n';
