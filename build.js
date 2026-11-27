@@ -22,7 +22,13 @@ const head = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
   + '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'
   + '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Virada 15">'
   + '<script>window.PWA = 1</script>\n'; // liga a abertura animada só nesta versão
-const index = head + html + "<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));</script>\n";
+// Atualiza sozinho: ao abrir ou voltar para o app, procura versão nova; quando ela assume, recarrega (no meio do treino, espera acabar).
+const index = head + html + `<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  let had = !!navigator.serviceWorker.controller;
+  const reload = () => PL.on ? setTimeout(reload, 5000) : location.reload();
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) reload(); had = true; });
+}));</script>\n`;
 fs.writeFileSync(path.join(dist, 'index.html'), index);
 const version = crypto.createHash('sha1').update(index).digest('hex').slice(0, 8);
 for (const f of fs.readdirSync(pwa)) {

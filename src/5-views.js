@@ -501,7 +501,7 @@ const cfgAudio = pr => `<section class="stack" style="gap:0">
     <label class="check"><input type="checkbox" data-pref="beep" ${pr.beep ? 'checked' : ''}><span><b>Bipes nos 3 últimos segundos</b></span></label></section>`;
 const cfgTema = pr => `<section class="stack">
     <div class="stack" style="gap:6px"><span class="small"><b>Cor</b></span><div class="seg">${segBtns(pr, 'palette', [['brasa', 'Brasa'], ['volt', 'Volt'], ['eletrico', 'Elétrico']])}</div></div>
-    <div class="stack" style="gap:6px"><span class="small"><b>Tema</b></span><div class="seg">${segBtns(pr, 'theme', [['auto', 'Igual ao Claude'], ['light', 'Claro'], ['dark', 'Escuro']])}</div></div>
+    <div class="stack" style="gap:6px"><span class="small"><b>Tema</b></span><div class="seg">${segBtns(pr, 'theme', [['light', 'Claro'], ['dark', 'Escuro']])}</div></div>
     <div class="stack" style="gap:6px"><span class="small"><b>Movimento</b></span><div class="seg">${segBtns(pr, 'motion', [['auto', 'Automático'], ['reduce', 'Reduzir movimento']])}</div></div></section>`;
 function cfgAjustes(st) {
   const p = st.profile, pr = st.prefs;

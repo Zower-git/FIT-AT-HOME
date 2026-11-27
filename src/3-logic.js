@@ -28,6 +28,8 @@ function normalize(s) {
   s.profile.hq = Array.isArray(s.profile.hq) ? s.profile.hq : [];
   s.profile.sex = s.profile.sex === 'f' ? 'f' : 'm'; // muda só calorias, fibra, água e kettlebell sugerido
   s.prefs = Object.assign({ palette: 'brasa', theme: 'auto', voice: true, beep: true, motion: 'auto', kb: false, kbKg: 12, extra: false }, s.prefs || {});
+  // Sem a opção "Igual ao Claude" (27/11/2026): quem estava nela fica no claro ou escuro que o aparelho usa agora.
+  if (s.prefs.theme !== 'light' && s.prefs.theme !== 'dark') s.prefs.theme = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   if (!['volt', 'brasa', 'eletrico'].includes(s.prefs.palette)) s.prefs.palette = 'brasa'; // paletas antigas (cores da empresa) caem no padrão
   s.phase = Object.assign({ n: 1, since: s.profile.start }, s.phase || {});
   s.levels = Object.assign({}, s.levels || {});

@@ -349,7 +349,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 
 <script>
 // Versão mostrada no fim de Configuração; o build troca pelo número do package.json mais um código do conteúdo.
-const APP_VERSION = '0.9.0 beta (0ca866b)';
+const APP_VERSION = '0.9.0 beta (b305dc4)';
 // ===== 2-data.js — movimentos, exercícios, treinos, fases, conteúdo =====
 // Poses: h = quadril [x,y]; t = ângulo do tronco (graus, 0 = direita, -90 = para cima);
 // a = alvo das mãos [perto, longe]; l = alvo dos tornozelos [perto, longe]; f = ângulo dos pés;
@@ -950,6 +950,8 @@ function normalize(s) {
   s.profile.hq = Array.isArray(s.profile.hq) ? s.profile.hq : [];
   s.profile.sex = s.profile.sex === 'f' ? 'f' : 'm'; // muda só calorias, fibra, água e kettlebell sugerido
   s.prefs = Object.assign({ palette: 'brasa', theme: 'auto', voice: true, beep: true, motion: 'auto', kb: false, kbKg: 12, extra: false }, s.prefs || {});
+  // Sem a opção "Igual ao Claude" (27/11/2026): quem estava nela fica no claro ou escuro que o aparelho usa agora.
+  if (s.prefs.theme !== 'light' && s.prefs.theme !== 'dark') s.prefs.theme = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   if (!['volt', 'brasa', 'eletrico'].includes(s.prefs.palette)) s.prefs.palette = 'brasa'; // paletas antigas (cores da empresa) caem no padrão
   s.phase = Object.assign({ n: 1, since: s.profile.start }, s.phase || {});
   s.levels = Object.assign({}, s.levels || {});
@@ -1956,7 +1958,7 @@ const cfgAudio = pr => `<section class="stack" style="gap:0">
     <label class="check"><input type="checkbox" data-pref="beep" ${pr.beep ? 'checked' : ''}><span><b>Bipes nos 3 últimos segundos</b></span></label></section>`;
 const cfgTema = pr => `<section class="stack">
     <div class="stack" style="gap:6px"><span class="small"><b>Cor</b></span><div class="seg">${segBtns(pr, 'palette', [['brasa', 'Brasa'], ['volt', 'Volt'], ['eletrico', 'Elétrico']])}</div></div>
-    <div class="stack" style="gap:6px"><span class="small"><b>Tema</b></span><div class="seg">${segBtns(pr, 'theme', [['auto', 'Igual ao Claude'], ['light', 'Claro'], ['dark', 'Escuro']])}</div></div>
+    <div class="stack" style="gap:6px"><span class="small"><b>Tema</b></span><div class="seg">${segBtns(pr, 'theme', [['light', 'Claro'], ['dark', 'Escuro']])}</div></div>
     <div class="stack" style="gap:6px"><span class="small"><b>Movimento</b></span><div class="seg">${segBtns(pr, 'motion', [['auto', 'Automático'], ['reduce', 'Reduzir movimento']])}</div></div></section>`;
 function cfgAjustes(st) {
   const p = st.profile, pr = st.prefs;

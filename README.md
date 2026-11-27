@@ -16,7 +16,7 @@ O mesmo app também roda como app instalável (PWA), publicado no GitHub Pages: 
 - **Android (Chrome):** abra o link e toque em "Instalar app" (ou menu ⋮ → "Adicionar à tela inicial").
 - **iPhone (Safari):** abra o link, toque em Compartilhar → "Adicionar à Tela de Início".
 
-Instalado, ele abre em tela cheia, com uma abertura animada, e funciona sem internet. Os dados ficam só naquele aparelho, separados dos dados do Artefato: para levar de um para o outro, use "Copiar backup" e "Colar backup" em Configuração.
+Instalado, ele abre em tela cheia, com uma abertura animada, funciona sem internet e se atualiza sozinho quando há versão nova (no meio de um treino, espera ele acabar). Os dados ficam só naquele aparelho, separados dos dados do Artefato: para levar de um para o outro, use "Copiar backup" e "Colar backup" em Configuração.
 
 ## Como rodar
 
