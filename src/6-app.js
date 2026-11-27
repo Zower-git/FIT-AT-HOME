@@ -421,4 +421,25 @@ Store.onChange = () => {
   applyPrefs();
   if (PL.on) PL.deferRender = true; else render();
 };
-applyPrefs(); route(); storeInit();
+// Abertura do app instalado (PWA): o boneco corre, agacha, salta e faz flexão, 1 s cada. Um toque pula.
+// No Artefato, no navegador e com "reduzir movimento", não aparece.
+function intro() {
+  if (REDUCE || !(matchMedia('(display-mode: standalone)').matches || navigator.standalone)) return;
+  const SEG = 1000, figs = ['run', 'agacha_livre', 'agacha_salto', 'flex_chao'].map(id => Object.assign(makeFig(id), { ms: exAnim(id).ms }));
+  const box = document.createElement('div'); box.className = 'intro'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<div class="intro-fig"></div><div class="intro-t">Virada 15</div>';
+  document.body.appendChild(box);
+  let raf; const t0 = performance.now();
+  const end = () => { cancelAnimationFrame(raf); box.classList.add('out'); setTimeout(() => box.remove(), 350); };
+  const step = now => {
+    const t = now - t0, f = figs[Math.floor(t / SEG)];
+    if (!f) return end();
+    if (box.firstChild.firstChild !== f.svg) box.firstChild.replaceChildren(f.svg);
+    f.tick((t % SEG) / SEG * f.ms); // um ciclo inteiro do movimento em cada segundo
+    raf = requestAnimationFrame(step);
+  };
+  box.addEventListener('click', end);
+  raf = requestAnimationFrame(step);
+}
+
+applyPrefs(); route(); storeInit(); intro();

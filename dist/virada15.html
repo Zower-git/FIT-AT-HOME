@@ -306,6 +306,12 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px;max-width:min(92vw,480px);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .2s,transform .35s var(--ease)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* Abertura do app instalado (intro() em 6-app.js) */
+.intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:opacity .35s var(--ease)}
+.intro.out{opacity:0;pointer-events:none}
+.intro-fig{width:min(72vw,320px)}
+.intro-fig svg{display:block;width:100%;height:auto}
+.intro-t{font-family:var(--display);font-stretch:62%;font-weight:800;font-size:44px;line-height:1;color:var(--fg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :root.calm *,:root.calm *::before,:root.calm *::after{animation:none!important;transition:none!important}
 </style>
@@ -352,6 +358,10 @@ const ANIM = {
   kneehigh: { ms: 1000, fr: [
     P({ t: -88, a: [[98, 106], [146, 92]], l: [[155, 146], [119, 180]], f: [30, 0] }),
     P({ t: -88, a: [[146, 92], [98, 106]], l: [[119, 180], [155, 146]], f: [0, 30] })] },
+  // Corrida: não é exercício; só a abertura do app instalado e o ícone usam.
+  run: { ms: 1000, fr: [
+    P({ h: [120, 98], t: -74, a: [[100, 84], [150, 74]], l: [[150, 140], [80, 172]], f: [10, -40] }),
+    P({ h: [120, 98], t: -74, a: [[150, 74], [100, 84]], l: [[80, 172], [150, 140]], f: [-40, 10] })] },
   armcircle: { ms: 2600, fr: [[173, 59.5], [157.5, 22], [120, 6.5], [82.5, 22], [67, 59.5], [82.5, 97], [120, 112.5], [157.5, 97]].map(p => P({ a: [p] })) },
   hinge: { ms: 3200, fr: [P({ a: [[125, 100]] }), P({ h: [103, 111], t: -35, a: [[108, 107]] })] },
   squat_half: { ms: 2600, fr: [P({ t: -88 }), P({ h: [106, 120], t: -70, a: [[160, 90]] })] },
@@ -1288,14 +1298,14 @@ const PROPS = {
 const FIGCSS = '.pr{fill:none;stroke:var(--prop);stroke-width:4;stroke-linecap:round}.pf{fill:var(--line)}.gr{stroke:var(--prop);stroke-width:3;stroke-linecap:round}' +
   '.ln{fill:none;stroke:var(--fig);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.lf{fill:none;stroke:var(--fig2);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}' +
   '.tr{stroke:var(--fig);stroke-width:13;stroke-linecap:round}.hd{fill:var(--fig)}.hold{fill:var(--accent)}.holdr{fill:none;stroke:var(--accent);stroke-width:3.5}';
-const exAnim = id => { const e = LIB[id]; return Object.assign({}, ANIM[e.anim], e.ms ? { ms: e.ms } : {}); };
+const exAnim = id => { const e = LIB[id] || { anim: id }; return Object.assign({}, ANIM[e.anim], e.ms ? { ms: e.ms } : {}); };
 
 function makeFig(exId, opts) {
   opts = opts || {};
   const an = exAnim(exId), frames = an.fr.map(normPose);
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 240 200'); svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Animação: ' + LIB[exId].n);
+  svg.setAttribute('aria-label', 'Animação: ' + (LIB[exId] ? LIB[exId].n : exId));
   svg.innerHTML = '<style>' + FIGCSS + '</style>' + (an.props || []).map(k => PROPS[k]).join('') + '<path class="gr" d="M8 181H232"/>' +
     '<path class="lf" data-k="lF"/><path class="lf" data-k="aF"/><path class="tr" data-k="tr"/><path class="tr" data-k="sl" style="stroke-width:9"/><path class="tr" data-k="hl" style="stroke-width:9"/>' +
     '<circle class="hd" data-k="hd" r="' + LEN.head + '"/><path class="ln" data-k="lN"/><path class="ln" data-k="aN"/><g data-k="hold"></g>';
@@ -2412,6 +2422,27 @@ Store.onChange = () => {
   applyPrefs();
   if (PL.on) PL.deferRender = true; else render();
 };
-applyPrefs(); route(); storeInit();
+// Abertura do app instalado (PWA): o boneco corre, agacha, salta e faz flexão, 1 s cada. Um toque pula.
+// No Artefato, no navegador e com "reduzir movimento", não aparece.
+function intro() {
+  if (REDUCE || !(matchMedia('(display-mode: standalone)').matches || navigator.standalone)) return;
+  const SEG = 1000, figs = ['run', 'agacha_livre', 'agacha_salto', 'flex_chao'].map(id => Object.assign(makeFig(id), { ms: exAnim(id).ms }));
+  const box = document.createElement('div'); box.className = 'intro'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<div class="intro-fig"></div><div class="intro-t">Virada 15</div>';
+  document.body.appendChild(box);
+  let raf; const t0 = performance.now();
+  const end = () => { cancelAnimationFrame(raf); box.classList.add('out'); setTimeout(() => box.remove(), 350); };
+  const step = now => {
+    const t = now - t0, f = figs[Math.floor(t / SEG)];
+    if (!f) return end();
+    if (box.firstChild.firstChild !== f.svg) box.firstChild.replaceChildren(f.svg);
+    f.tick((t % SEG) / SEG * f.ms); // um ciclo inteiro do movimento em cada segundo
+    raf = requestAnimationFrame(step);
+  };
+  box.addEventListener('click', end);
+  raf = requestAnimationFrame(step);
+}
+
+applyPrefs(); route(); storeInit(); intro();
 
 </script>

@@ -53,14 +53,14 @@ const PROPS = {
 const FIGCSS = '.pr{fill:none;stroke:var(--prop);stroke-width:4;stroke-linecap:round}.pf{fill:var(--line)}.gr{stroke:var(--prop);stroke-width:3;stroke-linecap:round}' +
   '.ln{fill:none;stroke:var(--fig);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.lf{fill:none;stroke:var(--fig2);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}' +
   '.tr{stroke:var(--fig);stroke-width:13;stroke-linecap:round}.hd{fill:var(--fig)}.hold{fill:var(--accent)}.holdr{fill:none;stroke:var(--accent);stroke-width:3.5}';
-const exAnim = id => { const e = LIB[id]; return Object.assign({}, ANIM[e.anim], e.ms ? { ms: e.ms } : {}); };
+const exAnim = id => { const e = LIB[id] || { anim: id }; return Object.assign({}, ANIM[e.anim], e.ms ? { ms: e.ms } : {}); };
 
 function makeFig(exId, opts) {
   opts = opts || {};
   const an = exAnim(exId), frames = an.fr.map(normPose);
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 240 200'); svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Animação: ' + LIB[exId].n);
+  svg.setAttribute('aria-label', 'Animação: ' + (LIB[exId] ? LIB[exId].n : exId));
   svg.innerHTML = '<style>' + FIGCSS + '</style>' + (an.props || []).map(k => PROPS[k]).join('') + '<path class="gr" d="M8 181H232"/>' +
     '<path class="lf" data-k="lF"/><path class="lf" data-k="aF"/><path class="tr" data-k="tr"/><path class="tr" data-k="sl" style="stroke-width:9"/><path class="tr" data-k="hl" style="stroke-width:9"/>' +
     '<circle class="hd" data-k="hd" r="' + LEN.head + '"/><path class="ln" data-k="lN"/><path class="ln" data-k="aN"/><g data-k="hold"></g>';

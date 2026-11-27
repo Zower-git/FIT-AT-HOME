@@ -9,6 +9,15 @@ App de treino em casa e alimentação, feito para rodar como Artefato no [claude
 
 App publicado: https://claude.ai/artifact/N7FW29NzXgTcGB5PZN5Nt3
 
+## Instalar no celular
+
+O mesmo app também roda como app instalável (PWA), publicado no GitHub Pages: https://zower-git.github.io/FIT-AT-HOME/
+
+- **Android (Chrome):** abra o link e toque em "Instalar app" (ou menu ⋮ → "Adicionar à tela inicial").
+- **iPhone (Safari):** abra o link, toque em Compartilhar → "Adicionar à Tela de Início".
+
+Instalado, ele abre em tela cheia, com uma abertura animada, e funciona sem internet. Os dados ficam só naquele aparelho, separados dos dados do Artefato: para levar de um para o outro, use "Copiar backup" e "Colar backup" em Ajustes.
+
 ## Como rodar
 
 Precisa só do [Node.js](https://nodejs.org) 18 ou mais novo.
@@ -30,12 +39,14 @@ src/
   5-views.js       telas
   6-app.js         eventos e player do treino
 fonts/             Inter e Archivo em base64, com as licenças (OFL)
+pwa/               manifest, service worker (offline) e ícones da versão instalável
 dist/virada15.html arquivo final, publicado como Artefato
+dist/index.html    versão instalável, publicada no GitHub Pages (.github/workflows/pages.yml)
 docs/DECISOES.md   regras de negócio (D01 a D07) e fontes científicas
 build.js · test.js · serve.js
 ```
 
-`dist/virada15.html` fica no repositório de propósito, para dar para republicar sem rodar o build.
+`dist/` fica no repositório de propósito, para dar para republicar sem rodar o build. A cada push na `main`, o GitHub Actions roda os testes e publica `dist/` no Pages (ligar uma vez em Settings → Pages → Source = "GitHub Actions").
 
 ## Como publicar
 
@@ -49,7 +60,7 @@ Publicar `dist/virada15.html` como Artefato no claude.ai com estas permissões (
 ]},"user":{}}
 ```
 
-Os dados de cada pessoa ficam em `data/users/<id>/state`, dentro do Artefato, e nunca neste repositório. Se o Artefato for excluído, os dados vão junto; o botão "Exportar" do app guarda uma cópia.
+Os dados de cada pessoa ficam em `data/users/<id>/state`, dentro do Artefato, e nunca neste repositório. Se o Artefato for excluído, os dados vão junto; o botão "Copiar backup" em Ajustes guarda uma cópia.
 
 ## Aviso
 
