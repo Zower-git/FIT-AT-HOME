@@ -157,5 +157,14 @@ for (const food of [{ cafe: 'pula', dieta: 'tudo' }, { cafe: 'casa', dieta: 'tud
 { const st = applyStart(fresh(), 'parado', false); completeSession(st, { w: 'A', min: 13, r: 'ok', ex: {} }, '2026-11-30'); st.hist.squat = ['leve'];
   applyStart(st, 'ativo', false, '2026-12-10'); assert.deepStrictEqual(st.phase, { n: 3, since: '2026-12-10' }); assert.deepStrictEqual(st.hist, {});
   assert.strictEqual(st.sessions.length, 1, 'histórico de treinos fica'); assert.strictEqual(checkPhase(st, '2026-12-11'), null, 'fase não pode avançar no dia seguinte'); }
+// progresso por período: barras de semana (7), mês (semanas), 6 meses e ano; sessão e peso caem na barra certa
+{ const st = fresh(); st.sessions.push({ d: '2026-11-25', w: 'A', min: 13 }, { d: '2026-11-25', w: 'B', min: 10 }, { d: '2026-10-03', w: 'A', min: 12 });
+  st.weights.push({ d: '2026-11-26', kg: 99 }, { d: '2026-11-27', kg: 97 }); st.days['2026-11-25'] = { hab: { prot: true, veg: true } };
+  const sem = progressBars(st, 'sem', 0, '2026-11-27'); assert.strictEqual(sem.length, 7); assert.strictEqual(sem[2].a, '2026-11-25'); assert.strictEqual(sem[2].n, 2); assert.strictEqual(sem[2].min, 23); assert.strictEqual(sem[2].hab, 2);
+  assert.strictEqual(sem.reduce((t, b) => t + b.n, 0), 2);
+  const mes = progressBars(st, 'mes', 0, '2026-11-27'); assert.strictEqual(mes[0].a, '2026-11-01'); assert.strictEqual(mes[mes.length - 1].b, '2026-11-30'); assert.strictEqual(mes.reduce((t, b) => t + b.n, 0), 2);
+  assert.strictEqual(mes.find(b => b.kg !== null).kg, 98);
+  const ano = progressBars(st, 'ano', 0, '2026-11-27'); assert.strictEqual(ano.length, 12); assert.strictEqual(ano[11].n, 2); assert.strictEqual(ano[10].n, 1); assert.strictEqual(ano[0].a, '2025-12-01');
+  const s6 = progressBars(st, 'sem6', -1, '2026-11-27'); assert.strictEqual(s6[5].a, '2026-05-01'); assert.strictEqual(s6[0].a, '2025-12-01'); }
 console.log('ok: todas as regras passaram');
 `);

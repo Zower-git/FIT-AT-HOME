@@ -269,6 +269,29 @@ function weekMinutes(st, ws) {
 }
 const habitScore = d => d && d.hab ? HABITS.filter(h => d.hab[h[0]]).length : 0;
 
+// ---- progresso por período (Jornada) ----
+// per: 'sem' (7 dias), 'mes' (semanas do mês), 'sem6' (6 meses), 'ano' (12 meses). off: 0 = atual, -1 = anterior…
+// Devolve barras [{ k, rot, a, b, n, min, hab, kg }]: a..b = datas (inclusive) cobertas, kg = média das pesagens (ou null).
+function progressBars(st, per, off, today) {
+  const DW = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'], MA = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const mk = (rot, a, b) => {
+    const ss = st.sessions.filter(s => s.d >= a && s.d <= b), ws = st.weights.filter(w => w.d >= a && w.d <= b);
+    let hab = 0; for (let k = a; k <= b; k = addDays(k, 1)) hab += habitScore(st.days[k]);
+    return { rot, a, b, n: ss.length, min: ss.reduce((t, s) => t + (s.min || 0), 0), hab, kg: ws.length ? ws.reduce((t, w) => t + w.kg, 0) / ws.length : null };
+  };
+  const monthBar = (y, m) => { const a = keyOf(new Date(y, m, 1, 12)); return mk(MA[m], a, keyOf(new Date(y, m + 1, 0, 12))); };
+  const t = parseKey(today);
+  if (per === 'sem') { const w0 = addDays(weekStart(today), 7 * off); return [0, 1, 2, 3, 4, 5, 6].map(i => { const k = addDays(w0, i); return mk(DW[i], k, k); }); }
+  if (per === 'mes') {
+    const f = new Date(t.getFullYear(), t.getMonth() + off, 1, 12), last = keyOf(new Date(f.getFullYear(), f.getMonth() + 1, 0, 12)), out = [];
+    for (let a = keyOf(f), i = 1; a <= last; a = addDays(a, 7), i++) { const b = addDays(a, 6); out.push(mk('S' + i, a, b > last ? last : b)); }
+    return out;
+  }
+  const n = per === 'sem6' ? 6 : 12, end = new Date(t.getFullYear(), t.getMonth() + off * n, 1, 12), out = [];
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(end.getFullYear(), end.getMonth() - i, 1, 12); out.push(monthBar(d.getFullYear(), d.getMonth())); }
+  return out;
+}
+
 // ---- conquistas ----
 function evalBadges(st, today) {
   const got = [], has = id => !!st.badges[id], give = id => { if (!has(id)) { st.badges[id] = today; got.push(id); } };

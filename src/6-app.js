@@ -274,6 +274,9 @@ function act(a, x, y, el) {
       return commit();
     case 'day': UI.sheetDay = x; return openSheet(sheetDay(st, x));
     case 'brk': { const d = dayObj(today); d.breaks = Math.max(0, (d.breaks || 0) + Number(x)); evalBadges(st, today); return commit(); }
+    case 'prog-per': UI.prog = { per: x, off: 0, sel: -1 }; return render();
+    case 'prog-off': UI.prog.off = Math.min(0, UI.prog.off + Number(x)); UI.prog.sel = -1; return render();
+    case 'prog-sel': UI.prog.sel = UI.prog.sel === Number(x) ? -1 : Number(x); return render();
     case 'cal': { const [yy, mm] = UI.cal.split('-').map(Number), d = new Date(yy, mm - 1 + Number(x), 1, 12); UI.cal = keyOf(d).slice(0, 7); return render(); }
     case 'mark': {
       const last = lastSession(st);

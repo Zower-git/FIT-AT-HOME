@@ -1,5 +1,5 @@
 // ===== 5-views.js — telas =====
-const UI = { tab: 'hoje', cal: '', saber: 'ex', frames: false, menuDay: 0 };
+const UI = { prog: { per: 'sem', off: 0, sel: -1 }, tab: 'hoje', cal: '', saber: 'ex', frames: false, menuDay: 0 };
 const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -199,6 +199,28 @@ function weightChart(st) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico do peso ao longo das semanas">${g}</svg>
     <p class="muted small">Linha cheia: média das 3 últimas pesagens. Pontilhado cinza: ritmo de 0,5 kg por semana. Tracejados: marcos.</p>`;
 }
+// Progresso: no celular, tocar na barra mostra o detalhe dela embaixo; tocar de novo volta ao total do período.
+const PROG_PER = [['sem', 'Semana'], ['mes', 'Mês'], ['sem6', 'Semestre'], ['ano', 'Ano']];
+function progressPanel(st) {
+  const P = UI.prog, today = todayKey(), bars = progressBars(st, P.per, P.off, today), f = bars[0].a, l = bars[bars.length - 1].b;
+  const dm = k => { const d = parseKey(k); return d.getDate() + '/' + (d.getMonth() + 1); };
+  const title = P.per === 'sem' ? dm(f) + ' a ' + dm(l) : P.per === 'mes' ? MONTHS[parseKey(f).getMonth()] + ' ' + parseKey(f).getFullYear() : MONTHS[parseKey(f).getMonth()].slice(0, 3) + '/' + parseKey(f).getFullYear() + ' a ' + MONTHS[parseKey(l).getMonth()].slice(0, 3) + '/' + parseKey(l).getFullYear();
+  const sel = bars[P.sel] || null, tot = sel || { a: f, b: l, n: bars.reduce((t, b) => t + b.n, 0), min: bars.reduce((t, b) => t + b.min, 0), hab: bars.reduce((t, b) => t + b.hab, 0), kg: null };
+  const kgs = st.weights.filter(w => w.d >= tot.a && w.d <= tot.b).sort((a, b) => a.d < b.d ? -1 : 1);
+  const kgTxt = kgs.length ? fmt1(kgs.reduce((t, w) => t + w.kg, 0) / kgs.length) + ' kg' + (kgs.length > 1 ? ' (' + (kgs[kgs.length - 1].kg <= kgs[0].kg ? '−' : '+') + fmt1(Math.abs(kgs[kgs.length - 1].kg - kgs[0].kg)) + ')' : '') : '—';
+  const mx = Math.max(1, ...bars.map(b => b.n)), ss = st.sessions.filter(x => x.d >= tot.a && x.d <= tot.b).sort((a, b) => a.d < b.d ? 1 : -1);
+  const col = (b, i) => `<button class="pbar${i === P.sel ? ' on' : ''}${b.n ? '' : ' zero'}" data-act="prog-sel:${i}" aria-pressed="${i === P.sel}" aria-label="${b.rot}: ${b.n} treinos, ${b.min} minutos"><b class="num">${b.n || ''}</b><i style="height:${Math.max(b.n ? 8 : 3, Math.round(b.n / mx * 100))}%"></i><span>${b.rot}</span></button>`;
+  const lbl = sel ? (P.per === 'sem' ? longDate(sel.a) : P.per === 'mes' ? dm(sel.a) + ' a ' + dm(sel.b) : MONTHS[parseKey(sel.a).getMonth()] + ' ' + parseKey(sel.a).getFullYear()) : 'Total do período';
+  return `<section class="stack"><h2>Progresso</h2>
+    <div class="seg" role="group" aria-label="Período">${PROG_PER.map(([v, n]) => `<button aria-pressed="${P.per === v}" data-act="prog-per:${v}">${n}</button>`).join('')}</div>
+    <div class="row" style="border:0;padding:0"><button class="btn ghost" data-act="prog-off:-1" aria-label="Período anterior">‹</button><b style="text-transform:capitalize">${esc(title)}</b><button class="btn ghost" data-act="prog-off:1" aria-label="Próximo período"${P.off >= 0 ? ' disabled' : ''}>›</button></div>
+    <div class="pbars" data-n="${bars.length}">${bars.map(col).join('')}</div>
+    <p class="muted small">${sel ? 'Toque de novo na barra para voltar ao total.' : 'Toque numa barra para ver o detalhe. Número em cima = treinos.'}</p>
+    <div class="pdet"><p class="eyebrow"${sel ? ' style="text-transform:capitalize"' : ''}>${esc(lbl)}</p>
+      <div class="stats"><div class="stat"><span class="v">${tot.n}</span><span class="k">treinos</span></div><div class="stat"><span class="v">${tot.min}</span><span class="k">minutos</span></div><div class="stat"><span class="v">${tot.hab}</span><span class="k">hábitos marcados</span></div><div class="stat"><span class="v" style="font-size:26px">${kgTxt}</span><span class="k">peso médio${kgs.length > 1 ? ' (variação)' : ''}</span></div></div>
+      ${ss.length ? ss.slice(0, 12).map(x => `<div class="row"><span>${esc(longDate(x.d))}<span class="sub muted small">${WORKOUTS[x.w] ? WORKOUTS[x.w].n : 'Treino'}${x.short ? ' (7 min)' : ''} · ${x.min} min${x.r ? ' · ' + ratingName[x.r] : ''}</span></span></div>`).join('') + (ss.length > 12 ? `<p class="muted small">e mais ${ss.length - 12} treinos</p>` : '') : '<p class="muted">Nenhum treino neste trecho.</p>'}
+    </div></section>`;
+}
 function viewJornada(st) {
   const today = todayKey(), p = st.profile, kg = latestWeight(st), ws = st.weights.slice().sort((a, b) => a.d < b.d ? 1 : -1);
   const inPh = st.sessions.filter(s => s.ph === st.phase.n && !s.short).length;
@@ -221,6 +243,7 @@ function viewJornada(st) {
     ${waist.length ? `<div class="stat"><span class="v">${fmt1(waist[waist.length - 1].cm)} cm</span><span class="k">cintura${waist.length > 1 ? ` (${fmt1(waist[waist.length - 1].cm - waist[0].cm)} cm)` : ''}</span></div>` : ''}
     ${mood ? `<div class="stat"><span class="v">${moodName[Math.round(mood)]}</span><span class="k">como você sai dos treinos</span></div>` : ''}
   </section>
+  ${progressPanel(st)}
   <section class="stack"><h2>Peso</h2>${weightChart(st)}
     <form id="f-weight" class="wrap" style="align-items:flex-end">
       <label class="field" style="flex:1 1 140px">Data<input id="w-d" type="date" value="${today}" max="${today}"></label>

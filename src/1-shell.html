@@ -203,6 +203,16 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .cal i{font-style:normal;font-size:10px;font-weight:700;line-height:1}
 .dots{display:flex;gap:2px;height:5px}
 .dots s{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;text-decoration:none}
+.pbars{display:flex;gap:6px;align-items:stretch;height:170px;max-width:640px}
+.pbar{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border:0;background:transparent;padding:0 0 2px;cursor:pointer;color:var(--muted);font-size:12px;border-radius:8px;position:relative}
+.pbar b{font-size:13px;color:var(--fg);min-height:16px}
+.pbar i{display:block;width:100%;max-width:44px;background:var(--sel);border-radius:6px 6px 2px 2px;transition:background .15s var(--ease),transform .15s var(--ease)}
+.pbar:not(.zero) i{background:var(--fg);opacity:.85}
+.pbar.on i{background:var(--accent);opacity:1}
+.pbar.on span{color:var(--fg);font-weight:700}
+.pbar:active i{transform:scaleY(.96)}
+.pbars[data-n="5"] .pbar,.pbars[data-n="6"] .pbar,.pbars[data-n="7"] .pbar{font-size:13px}
+.pdet{display:flex;flex-direction:column;gap:12px;max-width:640px}
 .legend{max-width:560px;display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:14px;height:14px;border-radius:5px;display:inline-block}

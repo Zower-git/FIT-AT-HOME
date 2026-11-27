@@ -204,6 +204,16 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .cal i{font-style:normal;font-size:10px;font-weight:700;line-height:1}
 .dots{display:flex;gap:2px;height:5px}
 .dots s{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;text-decoration:none}
+.pbars{display:flex;gap:6px;align-items:stretch;height:170px;max-width:640px}
+.pbar{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border:0;background:transparent;padding:0 0 2px;cursor:pointer;color:var(--muted);font-size:12px;border-radius:8px;position:relative}
+.pbar b{font-size:13px;color:var(--fg);min-height:16px}
+.pbar i{display:block;width:100%;max-width:44px;background:var(--sel);border-radius:6px 6px 2px 2px;transition:background .15s var(--ease),transform .15s var(--ease)}
+.pbar:not(.zero) i{background:var(--fg);opacity:.85}
+.pbar.on i{background:var(--accent);opacity:1}
+.pbar.on span{color:var(--fg);font-weight:700}
+.pbar:active i{transform:scaleY(.96)}
+.pbars[data-n="5"] .pbar,.pbars[data-n="6"] .pbar,.pbars[data-n="7"] .pbar{font-size:13px}
+.pdet{display:flex;flex-direction:column;gap:12px;max-width:640px}
 .legend{max-width:560px;display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:14px;height:14px;border-radius:5px;display:inline-block}
@@ -350,7 +360,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 
 <script>
 // Versão mostrada no fim de Configuração; o build troca pelo número do package.json mais um código do conteúdo.
-const APP_VERSION = '0.9.0 beta (b305dc4)';
+const APP_VERSION = '0.9.0 beta (0d929e5)';
 // ===== 2-data.js — movimentos, exercícios, treinos, fases, conteúdo =====
 // Poses: h = quadril [x,y]; t = ângulo do tronco (graus, 0 = direita, -90 = para cima);
 // a = alvo das mãos [perto, longe]; l = alvo dos tornozelos [perto, longe]; f = ângulo dos pés;
@@ -1192,6 +1202,29 @@ function weekMinutes(st, ws) {
 }
 const habitScore = d => d && d.hab ? HABITS.filter(h => d.hab[h[0]]).length : 0;
 
+// ---- progresso por período (Jornada) ----
+// per: 'sem' (7 dias), 'mes' (semanas do mês), 'sem6' (6 meses), 'ano' (12 meses). off: 0 = atual, -1 = anterior…
+// Devolve barras [{ k, rot, a, b, n, min, hab, kg }]: a..b = datas (inclusive) cobertas, kg = média das pesagens (ou null).
+function progressBars(st, per, off, today) {
+  const DW = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'], MA = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const mk = (rot, a, b) => {
+    const ss = st.sessions.filter(s => s.d >= a && s.d <= b), ws = st.weights.filter(w => w.d >= a && w.d <= b);
+    let hab = 0; for (let k = a; k <= b; k = addDays(k, 1)) hab += habitScore(st.days[k]);
+    return { rot, a, b, n: ss.length, min: ss.reduce((t, s) => t + (s.min || 0), 0), hab, kg: ws.length ? ws.reduce((t, w) => t + w.kg, 0) / ws.length : null };
+  };
+  const monthBar = (y, m) => { const a = keyOf(new Date(y, m, 1, 12)); return mk(MA[m], a, keyOf(new Date(y, m + 1, 0, 12))); };
+  const t = parseKey(today);
+  if (per === 'sem') { const w0 = addDays(weekStart(today), 7 * off); return [0, 1, 2, 3, 4, 5, 6].map(i => { const k = addDays(w0, i); return mk(DW[i], k, k); }); }
+  if (per === 'mes') {
+    const f = new Date(t.getFullYear(), t.getMonth() + off, 1, 12), last = keyOf(new Date(f.getFullYear(), f.getMonth() + 1, 0, 12)), out = [];
+    for (let a = keyOf(f), i = 1; a <= last; a = addDays(a, 7), i++) { const b = addDays(a, 6); out.push(mk('S' + i, a, b > last ? last : b)); }
+    return out;
+  }
+  const n = per === 'sem6' ? 6 : 12, end = new Date(t.getFullYear(), t.getMonth() + off * n, 1, 12), out = [];
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(end.getFullYear(), end.getMonth() - i, 1, 12); out.push(monthBar(d.getFullYear(), d.getMonth())); }
+  return out;
+}
+
 // ---- conquistas ----
 function evalBadges(st, today) {
   const got = [], has = id => !!st.badges[id], give = id => { if (!has(id)) { st.badges[id] = today; got.push(id); } };
@@ -1457,7 +1490,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('pagehide', flushNow);
 
 // ===== 5-views.js — telas =====
-const UI = { tab: 'hoje', cal: '', saber: 'ex', frames: false, menuDay: 0 };
+const UI = { prog: { per: 'sem', off: 0, sel: -1 }, tab: 'hoje', cal: '', saber: 'ex', frames: false, menuDay: 0 };
 const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -1657,6 +1690,28 @@ function weightChart(st) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico do peso ao longo das semanas">${g}</svg>
     <p class="muted small">Linha cheia: média das 3 últimas pesagens. Pontilhado cinza: ritmo de 0,5 kg por semana. Tracejados: marcos.</p>`;
 }
+// Progresso: no celular, tocar na barra mostra o detalhe dela embaixo; tocar de novo volta ao total do período.
+const PROG_PER = [['sem', 'Semana'], ['mes', 'Mês'], ['sem6', 'Semestre'], ['ano', 'Ano']];
+function progressPanel(st) {
+  const P = UI.prog, today = todayKey(), bars = progressBars(st, P.per, P.off, today), f = bars[0].a, l = bars[bars.length - 1].b;
+  const dm = k => { const d = parseKey(k); return d.getDate() + '/' + (d.getMonth() + 1); };
+  const title = P.per === 'sem' ? dm(f) + ' a ' + dm(l) : P.per === 'mes' ? MONTHS[parseKey(f).getMonth()] + ' ' + parseKey(f).getFullYear() : MONTHS[parseKey(f).getMonth()].slice(0, 3) + '/' + parseKey(f).getFullYear() + ' a ' + MONTHS[parseKey(l).getMonth()].slice(0, 3) + '/' + parseKey(l).getFullYear();
+  const sel = bars[P.sel] || null, tot = sel || { a: f, b: l, n: bars.reduce((t, b) => t + b.n, 0), min: bars.reduce((t, b) => t + b.min, 0), hab: bars.reduce((t, b) => t + b.hab, 0), kg: null };
+  const kgs = st.weights.filter(w => w.d >= tot.a && w.d <= tot.b).sort((a, b) => a.d < b.d ? -1 : 1);
+  const kgTxt = kgs.length ? fmt1(kgs.reduce((t, w) => t + w.kg, 0) / kgs.length) + ' kg' + (kgs.length > 1 ? ' (' + (kgs[kgs.length - 1].kg <= kgs[0].kg ? '−' : '+') + fmt1(Math.abs(kgs[kgs.length - 1].kg - kgs[0].kg)) + ')' : '') : '—';
+  const mx = Math.max(1, ...bars.map(b => b.n)), ss = st.sessions.filter(x => x.d >= tot.a && x.d <= tot.b).sort((a, b) => a.d < b.d ? 1 : -1);
+  const col = (b, i) => `<button class="pbar${i === P.sel ? ' on' : ''}${b.n ? '' : ' zero'}" data-act="prog-sel:${i}" aria-pressed="${i === P.sel}" aria-label="${b.rot}: ${b.n} treinos, ${b.min} minutos"><b class="num">${b.n || ''}</b><i style="height:${Math.max(b.n ? 8 : 3, Math.round(b.n / mx * 100))}%"></i><span>${b.rot}</span></button>`;
+  const lbl = sel ? (P.per === 'sem' ? longDate(sel.a) : P.per === 'mes' ? dm(sel.a) + ' a ' + dm(sel.b) : MONTHS[parseKey(sel.a).getMonth()] + ' ' + parseKey(sel.a).getFullYear()) : 'Total do período';
+  return `<section class="stack"><h2>Progresso</h2>
+    <div class="seg" role="group" aria-label="Período">${PROG_PER.map(([v, n]) => `<button aria-pressed="${P.per === v}" data-act="prog-per:${v}">${n}</button>`).join('')}</div>
+    <div class="row" style="border:0;padding:0"><button class="btn ghost" data-act="prog-off:-1" aria-label="Período anterior">‹</button><b style="text-transform:capitalize">${esc(title)}</b><button class="btn ghost" data-act="prog-off:1" aria-label="Próximo período"${P.off >= 0 ? ' disabled' : ''}>›</button></div>
+    <div class="pbars" data-n="${bars.length}">${bars.map(col).join('')}</div>
+    <p class="muted small">${sel ? 'Toque de novo na barra para voltar ao total.' : 'Toque numa barra para ver o detalhe. Número em cima = treinos.'}</p>
+    <div class="pdet"><p class="eyebrow"${sel ? ' style="text-transform:capitalize"' : ''}>${esc(lbl)}</p>
+      <div class="stats"><div class="stat"><span class="v">${tot.n}</span><span class="k">treinos</span></div><div class="stat"><span class="v">${tot.min}</span><span class="k">minutos</span></div><div class="stat"><span class="v">${tot.hab}</span><span class="k">hábitos marcados</span></div><div class="stat"><span class="v" style="font-size:26px">${kgTxt}</span><span class="k">peso médio${kgs.length > 1 ? ' (variação)' : ''}</span></div></div>
+      ${ss.length ? ss.slice(0, 12).map(x => `<div class="row"><span>${esc(longDate(x.d))}<span class="sub muted small">${WORKOUTS[x.w] ? WORKOUTS[x.w].n : 'Treino'}${x.short ? ' (7 min)' : ''} · ${x.min} min${x.r ? ' · ' + ratingName[x.r] : ''}</span></span></div>`).join('') + (ss.length > 12 ? `<p class="muted small">e mais ${ss.length - 12} treinos</p>` : '') : '<p class="muted">Nenhum treino neste trecho.</p>'}
+    </div></section>`;
+}
 function viewJornada(st) {
   const today = todayKey(), p = st.profile, kg = latestWeight(st), ws = st.weights.slice().sort((a, b) => a.d < b.d ? 1 : -1);
   const inPh = st.sessions.filter(s => s.ph === st.phase.n && !s.short).length;
@@ -1679,6 +1734,7 @@ function viewJornada(st) {
     ${waist.length ? `<div class="stat"><span class="v">${fmt1(waist[waist.length - 1].cm)} cm</span><span class="k">cintura${waist.length > 1 ? ` (${fmt1(waist[waist.length - 1].cm - waist[0].cm)} cm)` : ''}</span></div>` : ''}
     ${mood ? `<div class="stat"><span class="v">${moodName[Math.round(mood)]}</span><span class="k">como você sai dos treinos</span></div>` : ''}
   </section>
+  ${progressPanel(st)}
   <section class="stack"><h2>Peso</h2>${weightChart(st)}
     <form id="f-weight" class="wrap" style="align-items:flex-end">
       <label class="field" style="flex:1 1 140px">Data<input id="w-d" type="date" value="${today}" max="${today}"></label>
@@ -2293,6 +2349,9 @@ function act(a, x, y, el) {
       return commit();
     case 'day': UI.sheetDay = x; return openSheet(sheetDay(st, x));
     case 'brk': { const d = dayObj(today); d.breaks = Math.max(0, (d.breaks || 0) + Number(x)); evalBadges(st, today); return commit(); }
+    case 'prog-per': UI.prog = { per: x, off: 0, sel: -1 }; return render();
+    case 'prog-off': UI.prog.off = Math.min(0, UI.prog.off + Number(x)); UI.prog.sel = -1; return render();
+    case 'prog-sel': UI.prog.sel = UI.prog.sel === Number(x) ? -1 : Number(x); return render();
     case 'cal': { const [yy, mm] = UI.cal.split('-').map(Number), d = new Date(yy, mm - 1 + Number(x), 1, 12); UI.cal = keyOf(d).slice(0, 7); return render(); }
     case 'mark': {
       const last = lastSession(st);
