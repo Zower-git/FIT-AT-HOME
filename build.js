@@ -24,11 +24,11 @@ const head = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
   + '<script>window.PWA = 1</script>\n'; // liga a abertura animada só nesta versão
 // Atualiza sozinho: ao abrir ou voltar para o app, procura versão nova; quando ela assume, recarrega (no meio do treino, espera acabar).
 const index = head + html + `<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
-  // Checa ao abrir, ao voltar para o app (visível, foco, bfcache do iPhone), ao voltar a internet e a cada 30 min com o app aberto.
+  // Checa só ao abrir o app (abertura nova ou voltar a ele, inclusive bfcache do iPhone); nunca com o app aberto, para não mexer no treino.
   const chk = () => reg.update().catch(() => {});
-  chk(); setInterval(chk, 18e5);
+  chk();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') chk(); });
-  addEventListener('focus', chk); addEventListener('online', chk); addEventListener('pageshow', e => { if (e.persisted) chk(); });
+  addEventListener('pageshow', e => { if (e.persisted) chk(); });
   let had = !!navigator.serviceWorker.controller;
   const reload = () => PL.on ? setTimeout(reload, 5000) : location.reload();
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) reload(); had = true; });
