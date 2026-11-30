@@ -37,6 +37,8 @@ Três paletas escolhidas em Configuração, cada uma com tema claro e escuro. O 
 - Celular primeiro (360 px). Abas fixas embaixo (63 px + área segura): é a única navegação entre telas. Não há trilha "x de 5".
 - **Hoje:** o treino vem primeiro. O botão de começar fica preso acima das abas (`.dock`) quando há treino por fazer. O resto (semana, hábitos, passos, pausas) fica recolhido em "Semana, hábitos, passos e pausas".
 - **Dia de descanso:** o topo mostra "Descanso ativo" (caminhada ao ar livre e alongamento leve), sem botão de treino preso.
+- **Placar (assinatura do app):** cada aba abre com um número enorme em Archivo ("2 de 3", "125,0 kg", gramas de proteína), um rótulo pequeno em cima e uma frase curta embaixo. O número enche de baixo para cima conforme a meta (`placarN()` em `5-views.js`, classe `.gauge`). Sem linhas separando itens de lista: espaço, não tabela. Abas já no padrão: Comida, Agenda, Jornada. Faltam Hoje e Saber.
+- **Agenda:** placar de treinos da semana + fita de 7 dias (`.sq`: feito = cor cheia, sem treino = contorno cinza, planejado = contorno fino, hoje = anel). Calendário do mês e lista de treinos ficam recolhidos em "Mês".
 - **Comida:** abre com o placar de proteína. O número grande enche de baixo para cima (corte seco, sem degradê) conforme as refeições marcadas. O total é o que as refeições do plano entregam; a meta do dia aparece em texto. O app não conta caloria e isso não muda.
 
 ## Movimento

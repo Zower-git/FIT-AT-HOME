@@ -94,7 +94,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .hello{font-size:clamp(40px,10vw,64px);letter-spacing:0;line-height:.98}
 .hello > span{display:block}
 .hello .t2{color:var(--strong)}
-.view.enter .hello .t2{animation:rise .6s var(--ease) .12s both}
 .check input.pop{animation:pop .42s var(--ease)}
 .pill svg{width:14px;height:14px}
 .fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
@@ -128,8 +127,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--sel);font-size:12.5px;font-weight:650}
 .pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}
 .pill.hi{background:var(--accent);color:var(--accent-ink)}
-.seg{display:inline-flex;background:var(--sel);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg button{border:0;background:transparent;border-radius:9px;min-height:38px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg{display:flex;background:var(--sel);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;min-height:44px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--bg);color:var(--fg)}
 input[type="number"],input[type="text"],input[type="date"],textarea,select{background:var(--sel);border:1px solid transparent;border-radius:10px;min-height:44px;padding:8px 12px;width:100%;color:var(--fg)}
 input:focus,textarea:focus,select:focus{border-color:var(--strong);outline:none}
@@ -144,10 +143,26 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .placar{display:flex;flex-direction:column;gap:6px}
 .pl-n{display:flex;align-items:flex-end;gap:10px;margin-top:-4px}
 /* número como medidor: --p = % da proteína prevista já feita; corte seco, sem degradê */
-.gauge{font-size:clamp(120px,42vw,168px);line-height:.9;display:inline-block;background:linear-gradient(to top,var(--accent) 0 var(--p),color-mix(in srgb,var(--fg) 50%,var(--bg)) var(--p) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gauge{font-size:clamp(120px,42vw,168px);line-height:.9;display:inline-block;background:linear-gradient(to top,var(--accent) 0 var(--p),color-mix(in srgb,var(--fg) 60%,var(--bg)) var(--p) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .of{font-size:40px;color:var(--muted);padding-bottom:10px;white-space:nowrap;flex:none}
 .pl-t{font-size:17px;max-width:44ch}
-.placar .check{align-items:center;border-top:1px solid var(--line)}
+.pl-k{font:400 14px/1.4 var(--font);color:var(--muted);letter-spacing:0;text-transform:none}
+/* Linha que abre o dia: a linha toda é o botão; a seta diz que abre. */
+.rowbtn{width:calc(100% + 16px);margin-inline:-8px;padding-inline:8px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;border-radius:var(--r);cursor:pointer}
+.rowbtn:hover{background:var(--sel)}
+.chev{flex:none;width:10px;height:10px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg)}
+.gauge.sm{font-size:clamp(84px,26vw,112px)}
+.placar .check{align-items:center}
+/* Fita da semana: 7 dias como blocos; feito = cor cheia, sem treino = contorno cinza, planejado = contorno fino, hoje = anel. */
+.sq{display:flex;gap:2px;margin-block:6px}
+.sq button{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:10px;background:transparent;box-shadow:inset 0 0 0 2px var(--muted);color:var(--muted);cursor:pointer}
+.sq button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sq small{font-size:13px;font-weight:650;line-height:1}
+.sq .display{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.sq .done{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.sq .miss{box-shadow:inset 0 -5px 0 0 var(--muted)}
+.sq .rest{box-shadow:none}
+.sq .now{outline:2px solid var(--fg);outline-offset:-2px}
 .placar .check input{margin:0}
 .check .g{margin-left:auto;font-size:24px}
 @media (forced-colors:active){.gauge{background:none;color:CanvasText}}
@@ -156,7 +171,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .meter.acc > i{background:var(--accent)}
 
 /* Hoje: um card só, no treino do dia (figura, nome, números e o botão de começar). O resto fica em lista. */
-.today{background:var(--sel);border-radius:24px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.today{background:var(--sel);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .today .hero-fig{order:2;background:var(--sel2)}
 .today-info{display:flex;flex-direction:column;gap:10px;min-width:0}
 .today-name{font-size:clamp(46px,11vw,64px);line-height:.92}
@@ -172,7 +187,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
   /* shortcut: 75px = altura das abas (63) + 12; se as abas mudarem de altura, mudar aqui também */
   html{scroll-padding-bottom:150px}#v-hoje:has(input:focus) > .dock{display:none}
   body:has(#v-hoje:not([hidden]) > .dock) .toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
-.more > summary{display:flex;align-items:center;gap:12px;min-height:44px;padding-top:16px;border-top:1px solid var(--line);cursor:pointer;list-style:none}
+.more > summary{display:flex;align-items:center;gap:12px;min-height:44px;padding-top:16px;cursor:pointer;list-style:none}
 .more > summary::-webkit-details-marker{display:none}
 .more > summary h2,.more > summary h3{flex:1}
 .cap1::first-letter{text-transform:uppercase}
@@ -207,12 +222,13 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .cal .h{font-size:12px;text-align:center;color:var(--muted);font-weight:650;padding-bottom:4px}
 .cal button{aspect-ratio:1/1;max-width:100%;border:0;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:650;font-size:14px;cursor:pointer;position:relative;color:var(--fg)}
 .cal button:hover{background:var(--sel)}
-.cal button.out{color:var(--muted);opacity:.45}
+.cal button.out{color:var(--muted)}
 .cal button.plan{box-shadow:inset 0 0 0 2px var(--line)}
 .cal button.done{background:var(--accent);color:var(--accent-ink);box-shadow:none}
-.cal button.miss{box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.cal button.miss{box-shadow:inset 0 0 0 2px var(--muted);color:var(--muted)}
 .cal button.exc{box-shadow:inset 0 0 0 2px var(--muted);color:var(--muted)}
 .cal button.today{outline:2px solid var(--fg);outline-offset:-2px}
+.cal button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .cal i{font-style:normal;font-size:10px;font-weight:700;line-height:1}
 .dots{display:flex;gap:2px;height:5px}
 .dots s{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;text-decoration:none}
@@ -259,6 +275,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 /* Saber */
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 24px}
 .libitem{display:flex;flex-direction:column;gap:8px;min-width:0}
+@media (max-width:720px){.libitem{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:14px;align-items:start}.libitem .libfig{grid-row:1/span 4;aspect-ratio:1}.libitem > :not(.libfig){grid-column:2}.lib{gap:20px}}
 .libfig{background:var(--sel);border-radius:16px;aspect-ratio:6/5;max-width:100%;overflow:hidden}
 .libfig svg{width:100%;height:100%;display:block}
 .frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px}
@@ -373,7 +390,7 @@ p:empty{display:none}
 
 <script>
 // Versão mostrada no fim de Configuração; o build troca pelo número do package.json mais um código do conteúdo.
-const APP_VERSION = '0.9.0 beta (9fa0853)';
+const APP_VERSION = '0.9.0 beta (aef007b)';
 // ===== 2-data.js — movimentos, exercícios, treinos, fases, conteúdo =====
 // Poses: h = quadril [x,y]; t = ângulo do tronco (graus, 0 = direita, -90 = para cima);
 // a = alvo das mãos [perto, longe]; l = alvo dos tornozelos [perto, longe]; f = ângulo dos pés;
@@ -1638,20 +1655,20 @@ function viewHoje(st) {
   const sat = weekday(today) === 6 && st.profile.food.dif.includes('fds') ? `<div class="note"><p>Sábado: a pizza ou o hambúrguer estão no plano. <a href="#comida">Veja como encaixar</a>.</p></div>` : '';
   return `
   <div class="stack">
-    <p class="eyebrow">${esc(longDate(today))} · Fase ${st.phase.n} · ${ph.n} · Semana ${weekN}${streak ? ` · ${streak} ${streak === 1 ? 'semana cumprida' : 'semanas cumpridas'} seguidas` : ''}${dd < 0 ? ' · ' + dayTxt : ''}</p>
+    <p class="eyebrow">${esc(longDate(today))} · Semana ${weekN}${streak ? ` · ${streak} ${streak === 1 ? 'semana cumprida' : 'semanas cumpridas'} seguidas` : ''}${dd < 0 ? ' · ' + dayTxt : ''}</p>
     <h1 class="hello"><span class="t2">${title}</span></h1>
   </div>
   ${sat || med ? `<div class="stack">${med}${sat}</div>` : ''}
-  ${rec ? `<section class="stack" style="gap:8px" aria-labelledby="h-rec"><h2 id="h-rec">Para hoje</h2>
-    <ul class="prose" style="padding-left:20px;margin:0">${rec.tips.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-    ${rec.tips.length > 2 ? `<details class="more"><summary><h2>Mais orientações</h2></summary><ul class="prose" style="padding-left:20px;margin:12px 0 0">${rec.tips.slice(2).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
-    ${rec.alert ? `<div class="note hi"><p>${esc(rec.alert)}</p></div>` : ''}
-    <p class="muted small">Orientação geral, não substitui nutricionista.</p></section>` : ''}
   ${!planned && !doneToday ? `<section class="stack" style="gap:0"><h2 style="padding-bottom:4px">Descanso ativo</h2>
     <p class="muted small" style="padding-bottom:6px">Hoje o corpo recupera. Mexer leve ajuda; não precisa suar.</p>
     <label class="check"><input type="checkbox" data-rest="walk" ${day.rest && day.rest.walk ? 'checked' : ''}><span><b>Caminhada ao ar livre</b><br><span class="muted small">20 a 30 minutos, em ritmo de conversa. Conta 20 min nos seus minutos da semana.</span></span></label>
     <label class="check"><input type="checkbox" data-rest="mob" ${day.rest && day.rest.mob ? 'checked' : ''}><span><b>Alongamento leve</b><br><span class="muted small">5 a 10 minutos: quadril, costas e ombros, sem forçar.</span></span></label>
   </section>` : ''}
+  ${rec ? `<section class="stack" style="gap:8px" aria-labelledby="h-rec"><h2 id="h-rec">Para hoje</h2>
+    <ul class="prose" style="padding-left:20px;margin:0">${rec.tips.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${rec.tips.length > 2 ? `<details class="more"><summary><h2>Mais orientações</h2></summary><ul class="prose" style="padding-left:20px;margin:12px 0 0">${rec.tips.slice(2).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+    ${rec.alert ? `<div class="note hi"><p>${esc(rec.alert)}</p></div>` : ''}
+    <p class="muted small">Orientação geral, não substitui nutricionista.</p></section>` : ''}
   <section class="today" aria-label="${doneToday ? 'Próximo treino' : planned ? 'Treino de hoje' : 'Próximo treino'}">
     <div class="hero-fig" data-fig="${works[0].ex}"></div>
     <div class="today-info">
@@ -1669,7 +1686,7 @@ function viewHoje(st) {
       return `<div class="row top"><span>${esc(LIB[i.ex].n)}</span><span class="lv num">${PAT_NAME[i.pat]}, nível ${lv} de ${lad.length}</span></div>`; }).join('')}</div>
   </section>
   <section class="stack" style="gap:0"><h2 style="padding-bottom:4px">Hábito do dia</h2>${habRow(habDay)}</section>
-  <details id="hoje-mais" class="more"${UI.hojeMais ? ' open' : ''}><summary><h2>Semana, hábitos, passos e pausas</h2><span class="pill num" aria-label="${habitScore(day)} de ${HABITS.length} hábitos feitos">${habitScore(day)}/${HABITS.length}</span></summary>
+  <details id="hoje-mais" class="more"${UI.hojeMais ? ' open' : ''}><summary><h2>Semana, hábitos, passos e pausas</h2><span class="pill num" role="img" aria-label="${habitScore(day)} de ${HABITS.length} hábitos feitos">${habitScore(day)}/${HABITS.length}</span></summary>
   <div class="stack" style="gap:36px;padding-top:20px">
   <section class="stack">
     <div class="row" style="border:0;padding:0"><h2>Esta semana</h2><a href="#agenda" class="btn ghost">Ver agenda</a></div>
@@ -1702,46 +1719,55 @@ function viewHoje(st) {
   ${planned && !doneToday ? `<button class="btn primary big dock" data-act="start">${startTxt}</button>` : ''}`;
 }
 
+// Placar: o número grande que abre a tela (Archivo 800 condensada). O enchimento de baixo para cima (--p, 0 a 100) mostra o quanto da meta já foi.
+// lbl = o que o leitor de tela fala no lugar do número (ex.: "2 de 3 treinos"). O rótulo pequeno em cima é o h1 da tela (.pl-k).
+const placarN = (n, de, p, sm, lbl) => `<div class="pl-n" role="img" aria-label="${lbl}"><span class="display gauge${sm ? ' sm' : ''}" style="--p:${Math.max(0, Math.min(100, Math.round(p)))}%">${n}</span><span class="display of">${de}</span></div>`;
+
 // ---------- Agenda ----------
 function viewAgenda(st) {
   const today = todayKey();
   if (!UI.cal) UI.cal = today.slice(0, 7);
+  const ws0 = weekStart(today), wk = weekStats(st, ws0, today), faltam = Math.max(0, wk.planned - wk.done);
+  const wkTxt = !wk.planned ? 'Sem treino planejado nesta semana.' : !faltam ? 'Semana cumprida.' : `${faltam === 1 ? 'Falta' : 'Faltam'} ${faltam} nesta semana. Faltar adia a fase; não pune.`;
+  const sq = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = addDays(ws0, i), s = dayState(st, k, today);
+    const cls = s === 'done' ? 'done' : s === 'miss' || s === 'exc' ? 'miss' : s === 'plan' ? '' : 'rest';
+    return `<button class="${cls}${k === today ? ' now' : ''}" data-act="day:${k}" aria-label="${longDate(k)}${k === today ? ', hoje' : ''}${s === 'done' ? ', treino feito' : s === 'miss' ? ', sem treino' : s === 'exc' ? ', falta justificada' : s === 'plan' ? ', treino planejado' : ''}"><small>${DOW[i]}</small><span class="display">${parseKey(k).getDate()}</span></button>`; }).join('');
   const [y, m] = UI.cal.split('-').map(Number), first = keyOf(new Date(y, m - 1, 1, 12));
   let k = weekStart(first); const cells = [];
   for (let i = 0; i < 42; i++) {
-    const inM = k.slice(0, 7) === UI.cal, s = dayState(st, k, today), sc = habitScore(st.days[k]);
+    const inM = k.slice(0, 7) === UI.cal, s = dayState(st, k, today);
     const cls = [inM ? '' : 'out', s === 'done' ? 'done' : s === 'miss' ? 'miss' : s === 'exc' ? 'exc' : s === 'plan' ? 'plan' : '', k === today ? 'today' : ''].join(' ');
-    cells.push(`<button class="${cls}" data-act="day:${k}" aria-label="${longDate(k)}${s === 'done' ? ', treino feito' : s === 'miss' ? ', faltou' : ''}"><span class="num">${parseKey(k).getDate()}</span><span class="dots">${'<s></s>'.repeat(Math.round(sc / HABITS.length * 3))}</span></button>`);
+    cells.push(`<button class="${cls}" data-act="day:${k}" aria-label="${longDate(k)}${s === 'done' ? ', treino feito' : s === 'miss' ? ', sem treino' : ''}"><span class="num">${parseKey(k).getDate()}</span></button>`);
     k = addDays(k, 1);
     if (i % 7 === 6 && i >= 27 && k.slice(0, 7) !== UI.cal) break;
   }
   const inMonth = st.sessions.filter(s => s.d.slice(0, 7) === UI.cal).sort((a, b) => a.d < b.d ? 1 : -1);
   const ad = adherence(st, today, 4);
   return `
-  <div class="stack"><p class="eyebrow">Agenda</p><h1>Dias feitos e dias perdidos</h1>
-  <p class="muted">Toque num dia para marcar um treino feito fora do app, desmarcar ou justificar uma falta.</p></div>
-  <div class="stats">
-    <div class="stat"><span class="v">${inMonth.length}</span><span class="k">treinos neste mês</span></div>
-    <div class="stat"><span class="v">${ad === null ? '—' : Math.round(ad * 100) + '%'}</span><span class="k">adesão nas últimas 4 semanas</span></div>
-    <div class="stat"><span class="v">${streakWeeks(st, today)}</span><span class="k">semanas cumpridas seguidas</span></div>
-    <div class="stat"><span class="v">${weekMinutes(st, weekStart(today))}</span><span class="k">min ativos nesta semana</span></div>
-  </div>
-  <section class="stack">
-    <div class="row" style="border:0;padding:0">
-      <button class="btn ghost" data-act="cal:-1" aria-label="Mês anterior">‹</button>
-      <h2 style="text-transform:capitalize">${MONTHS[m - 1]} ${y}</h2>
-      <button class="btn ghost" data-act="cal:1" aria-label="Próximo mês">›</button>
-    </div>
-    <div class="cal">${DOW.map(d => `<span class="h">${d}</span>`).join('')}${cells.join('')}</div>
-    <div class="legend"><span><i style="background:var(--accent)"></i>feito</span><span><i style="box-shadow:inset 0 0 0 2px var(--bad)"></i>faltou</span><span><i style="box-shadow:inset 0 0 0 2px var(--line)"></i>planejado</span><span><i style="box-shadow:inset 0 0 0 2px var(--muted)"></i>falta justificada</span><span>pontinhos = hábitos</span></div>
+  <section class="placar">
+    <h1 class="pl-k">Treinos desta semana</h1>
+    ${wk.planned ? placarN(wk.done, `de ${wk.planned}`, wk.done / wk.planned * 100, false, `${wk.done} de ${wk.planned} treinos`) : placarN('Folga', '', 0, true, 'Folga: semana sem treino planejado')}
+    <p class="pl-t">${wkTxt}</p>
+    <p class="muted small">${weekMinutes(st, ws0)} min ativos${streakWeeks(st, today) ? ` · ${streakWeeks(st, today)} ${streakWeeks(st, today) === 1 ? 'semana cumprida seguida' : 'semanas cumpridas seguidas'}` : ''}</p>
+    <div class="sq">${sq}</div>
+    <p class="muted small">Toque num dia para marcar um treino feito fora do app, desmarcar ou justificar uma falta.</p>
   </section>
   <section class="stack"><h2>Últimos 7 dias</h2>
     <div>${[0, 1, 2, 3, 4, 5, 6].map(i => addDays(today, -i)).filter(k => k >= st.profile.start).map(k => { const d = st.days[k] || {}, bad = badList(d);
-      return `<div class="row"><span>${esc(longDate(k))}<span class="sub muted small">${d.steps ? fmtInt(d.steps) + ' passos · ≈ ' + fmtInt(stepKcal(st, d.steps)) + ' kcal' : 'sem passos'} · ${habitScore(d)}/${HABITS.length} hábitos${bad.length ? ' · ' + bad.length + ' fora do plano' : ''}</span></span><button class="btn ghost" data-act="day:${k}" aria-label="Editar ${esc(longDate(k))}">Editar</button></div>`; }).join('') || '<p class="muted">Os dias aparecem aqui a partir do início da virada.</p>'}</div>
+      return `<button class="row rowbtn" data-act="day:${k}"><span>${esc(longDate(k))}<span class="sub muted small">${d.steps ? fmtInt(d.steps) + ' passos · uns ' + kcal10(stepKcal(st, d.steps)) + ' kcal' : 'sem passos'} · ${habitScore(d)}/${HABITS.length} hábitos${bad.length ? ' · ' + bad.length + ' fora do plano' : ''}</span></span><span class="chev" aria-hidden="true"></span></button>`; }).join('') || '<p class="muted">Os dias aparecem aqui a partir do início da virada.</p>'}</div>
   </section>
-  <section class="stack"><h2>Treinos do mês</h2>
+  <details id="agenda-mes" class="more"${UI.agendaMes ? ' open' : ''}><summary><h2>Mês</h2><span class="pill num" role="img" aria-label="${inMonth.length} treinos neste mês">${inMonth.length}</span></summary>
+  <div class="stack" style="padding-top:12px">
+    <p class="muted small">${ad === null ? 'Adesão: ainda sem semanas completas.' : `Adesão de ${Math.round(ad * 100)}% nas últimas 4 semanas.`}</p>
+    <div class="row" style="padding:0">
+      <button class="btn ghost" data-act="cal:-1" aria-label="Mês anterior">‹</button>
+      <h3 style="text-transform:capitalize">${MONTHS[m - 1]} ${y}</h3>
+      <button class="btn ghost" data-act="cal:1" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="cal">${DOW.map(d => `<span class="h">${d}</span>`).join('')}${cells.join('')}</div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>feito</span><span><i style="box-shadow:inset 0 0 0 2px var(--muted)"></i>sem treino</span><span><i style="box-shadow:inset 0 0 0 2px var(--line)"></i>planejado</span></div>
     ${inMonth.length ? `<div>${inMonth.map(s => `<div class="row"><span>${esc(longDate(s.d))}<span class="sub muted small">${WORKOUTS[s.w] ? WORKOUTS[s.w].n : 'Treino'}${s.short ? ' (7 min)' : ''} · ${s.min} min${s.r ? ' · ' + ratingName[s.r] : ''}${s.manual ? ' · marcado à mão' : ''}</span></span></div>`).join('')}</div>` : '<p class="muted">Nenhum treino neste mês ainda. O primeiro é o mais importante.</p>'}
-  </section>`;
+  </div></details>`;
 }
 function sheetDay(st, k) {
   const today = todayKey(), ss = sessionsOn(st, k), s = dayState(st, k, today), d = st.days[k] || {}, planned = isPlanned(st, k) || st.excused.includes(k);
@@ -1753,8 +1779,8 @@ function sheetDay(st, k) {
     ${planned && !ss.length ? `<button class="btn" data-act="exc:${k}">${st.excused.includes(k) ? 'Tirar justificativa' : 'Justificar falta (doença, viagem)'}</button>` : ''}
     ${future ? '' : `<label class="field">Passos <span class="muted" style="font-weight:500">meta: ${fmtInt(stepsTarget(st, k))}</span><input id="sh-steps" data-sday="${k}" type="number" inputmode="numeric" min="0" max="80000" placeholder="veja no celular" value="${d.steps || ''}"></label>
     <p class="muted small" id="sh-kcal">${kcalTxt(st, d.steps)}</p>
-    <details class="more"><summary><h3>Hábitos</h3><span class="pill num cnt" aria-label="${habitScore(d)} de ${HABITS.length} hábitos">${habitScore(d)}/${HABITS.length}</span></summary>${HABITS.map(h => habRowDay(h, k, d)).join('')}</details>
-    <details class="more"><summary><h3>Fora do plano</h3><span class="pill num cnt" aria-label="${badList(d).length} marcados">${badList(d).length}</span></summary>${BAD.map(b => badRow(b, k, d)).join('')}</details>`}`;
+    <details class="more"><summary><h3>Hábitos</h3><span class="pill num cnt" role="img" aria-label="${habitScore(d)} de ${HABITS.length} hábitos">${habitScore(d)}/${HABITS.length}</span></summary>${HABITS.map(h => habRowDay(h, k, d)).join('')}</details>
+    <details class="more"><summary><h3>Fora do plano</h3><span class="pill num cnt" role="img" aria-label="${badList(d).length} marcados">${badList(d).length}</span></summary>${BAD.map(b => badRow(b, k, d)).join('')}</details>`}`;
 }
 
 // ---------- Jornada ----------
@@ -1809,18 +1835,24 @@ function viewJornada(st) {
   const inPh = st.sessions.filter(s => s.ph === st.phase.n && !s.short).length;
   const moods = st.sessions.filter(s => s.mood).slice(-10), mood = moods.length ? moods.reduce((a, b) => a + b.mood, 0) / moods.length : 0;
   const waist = st.weights.filter(w => w.cm).sort((a, b) => a.d < b.d ? -1 : 1);
+  const nxt = milestones(p).filter(m => kg > m.kg).sort((a, b) => b.kg - a.kg)[0]; // maior marco ainda não alcançado
+  const jp = nxt ? (p.w0 > nxt.kg ? Math.max(0, Math.min(100, Math.round((p.w0 - kg) / (p.w0 - nxt.kg) * 100))) : 0) : 100; // % do caminho do início até o próximo marco
   const phases = PHASES.map((ph, i) => { const n = i + 1, cur = n === st.phase.n;
     const pct = n < st.phase.n ? 100 : cur ? (ph.min ? Math.min(100, inPh / ph.min * 100) : 100) : 0;
     return `<div class="phase${cur ? ' cur' : ''}"><div class="bar"><i style="width:${pct}%"></i></div><b>${n}. ${ph.n}</b><span class="muted">${cur ? (ph.min ? `${Math.min(inPh, ph.min)} de ${ph.min} treinos` : 'fase aberta') : n < st.phase.n ? 'concluída' : ph.weeks ? ph.weeks + ' semanas' : 'semana 9+'}</span></div>`; }).join('');
   return `
-  <div class="stack"><p class="eyebrow">Jornada</p><h1>Sua virada, semana a semana</h1></div>
-  <section class="stack">
+  <section class="placar">
+    <h1 class="pl-k">Peso atual</h1>
+    ${placarN(fmt1(kg), 'kg', jp, true, `${fmt1(kg)} quilos`)}
+    <p class="pl-t">${nxt ? `Próximo marco: ${esc(nxt.n)}, ${fmt1(nxt.kg)} kg. Faltam ${fmt1(kg - nxt.kg)} kg.` : 'Você passou por todos os marcos.'}</p>
+    <p class="muted small">${nxt ? `O número enche conforme você chega no marco: ${jp}% do caminho.` : 'O número cheio quer dizer todos os marcos alcançados.'}</p>
+  </section>
+  <section class="stack"><h2>Sua virada, semana a semana</h2>
     <div class="phases">${phases}</div>
-    <p class="muted">${esc(PHASES[st.phase.n - 1].d)} A fase muda quando passam as semanas mínimas <b>e</b> você completa os treinos. Faltar adia a fase; não pune.</p>
+    <p class="muted">${esc(PHASES[st.phase.n - 1].d)} A fase muda quando passam as semanas mínimas <b>e</b> você completa os treinos.</p>
   </section>
   <section class="stats">
-    <div class="stat"><span class="v" data-count>${fmt1(kg)} kg</span><span class="k">peso atual</span></div>
-    <div class="stat"><span class="v" data-count>${kg <= p.w0 ? '−' : '+'}${fmt1(Math.abs(p.w0 - kg))} kg</span><span class="k">desde o início</span></div>
+    <div class="stat"><span class="v" data-count>${Math.abs(p.w0 - kg) < .05 ? '0,0' : (kg < p.w0 ? '−' : '+') + fmt1(Math.abs(p.w0 - kg))} kg</span><span class="k">desde o início</span></div>
     <div class="stat"><span class="v" data-count>${fmt1(bmi(kg, p.h))}</span><span class="k">IMC</span></div>
     <div class="stat"><span class="v" data-count>${st.sessions.length}</span><span class="k">treinos feitos</span></div>
     ${waist.length ? `<div class="stat"><span class="v">${fmt1(waist[waist.length - 1].cm)} cm</span><span class="k">cintura${waist.length > 1 ? ` (${fmt1(waist[waist.length - 1].cm - waist[0].cm)} cm)` : ''}</span></div>` : ''}
@@ -1828,11 +1860,13 @@ function viewJornada(st) {
   </section>
   ${progressPanel(st)}
   <section class="stack"><h2>Peso</h2>${weightChart(st)}
-    <form id="f-weight" class="wrap" style="align-items:flex-end">
-      <label class="field" style="flex:1 1 140px">Data<input id="w-d" type="date" value="${today}" max="${today}"></label>
-      <label class="field" style="flex:1 1 110px">Peso (kg)<input id="w-kg" type="number" inputmode="decimal" step="0.1" min="40" max="250" required></label>
-      <label class="field" style="flex:1 1 110px">Cintura (cm)<input id="w-cm" type="number" inputmode="decimal" step="0.5" min="50" max="200" placeholder="opcional"></label>
-      <button class="btn primary" type="submit">Registrar</button>
+    <form id="f-weight" class="stack" style="gap:12px">
+      <div class="wrap" style="align-items:flex-end;flex-wrap:nowrap">
+        <label class="field" style="flex:1">Peso (kg)<input id="w-kg" type="number" inputmode="decimal" step="0.1" min="40" max="250" required style="font-size:28px;font-weight:800"></label>
+        <button class="btn primary" type="submit">Registrar</button></div>
+      <details class="more"><summary><h3>Data e cintura</h3></summary><div class="wrap" style="padding-top:12px">
+        <label class="field" style="flex:1 1 140px">Data<input id="w-d" type="date" value="${today}" max="${today}"></label>
+        <label class="field" style="flex:1 1 110px">Cintura (cm)<input id="w-cm" type="number" inputmode="decimal" step="0.5" min="50" max="200" placeholder="opcional"></label></div></details>
     </form>
     <p class="muted small">Cintura: fita na altura do umbigo, sem apertar. Ela costuma cair antes da balança.</p>
     <div style="max-width:640px">${ws.slice(0, 6).map(w => `<div class="row top"><span class="num" style="padding-top:10px">${esc(longDate(w.d))}</span><span class="wrap" style="align-items:flex-start;flex-wrap:nowrap;flex:none"><span class="end num" style="padding-top:10px"><b>${fmt1(w.kg)} kg</b>${w.cm ? '<span class="muted small">cintura ' + fmt1(w.cm) + ' cm</span>' : ''}</span><button class="btn ghost" data-act="delw:${w.d}" aria-label="Apagar pesagem de ${esc(longDate(w.d))}">×</button></span></div>`).join('')}</div>
@@ -1965,21 +1999,15 @@ function viewComida(st) {
   const pTot = ids.reduce((a, m) => a + P.meals[m].prot, 0), pGot = ids.reduce((a, m) => a + (doneM[m] ? P.meals[m].prot : 0), 0), pNext = ids.find(m => !doneM[m]);
   const pTxt = !pGot ? 'Marque cada refeição que fizer.' : pNext ? `Faltam ${pTot - pGot} g. Próxima: ${mName[pNext].toLowerCase()}.` : `Refeições do dia feitas. Meta do dia: ${t.pMin}–${t.pMax} g; o que faltar, complete com iogurte, leite ou ovo.`;
   return `
-  <section class="placar" role="group" aria-label="Proteína de hoje: ${pGot} de ${pTot} gramas">
-    <p class="muted small">Proteína de hoje</p>
-    <div class="pl-n"><span class="display gauge" style="--p:${pTot ? Math.round(pGot / pTot * 100) : 0}%" aria-hidden="true">${pGot}</span><span class="display of" aria-hidden="true">de ${pTot} g</span></div>
+  <section class="placar">
+    <h1 class="pl-k">Proteína de hoje</h1>
+    ${placarN(pGot, `de ${pTot} g`, pTot ? pGot / pTot * 100 : 0, false, `${pGot} de ${pTot} gramas`)}
     <p class="pl-t">${pTxt}</p>
+    <p class="muted small">Meta do dia: ${t.pMin}–${t.pMax} g de proteína.</p>
     <div>${ids.map(m => `<label class="check"><input type="checkbox" data-meal="${m}" ${doneM[m] ? 'checked' : ''}><span><b>${mName[m]}</b></span><span class="display g">${P.meals[m].prot} g</span></label>`).join('')}</div>
   </section>
-  <div class="stack"><p class="eyebrow">Comida</p><h1>Comer bem sem virar a rotina do avesso</h1>
+  <div class="stack">
   <p class="muted" style="max-width:68ch">${intro} <button class="linkish" data-act="cfg">Mudar em Configuração</button>.</p></div>
-  <section class="stats">
-    <div class="stat"><span class="v">${fmtInt(t.kcal)}</span><span class="k">kcal por dia, estimativa (gasto ~${fmtInt(t.tdee)} − 500${t.kcal > Math.round((t.tdee - 500) / 50) * 50 ? ", com piso de segurança" : ""})</span></div>
-    <div class="stat"><span class="v">${t.pMin}–${t.pMax} g</span><span class="k">proteína por dia</span></div>
-    <div class="stat"><span class="v">~${fmt1(t.agua).replace(",0", "")} L</span><span class="k">água (regra prática)</span></div>
-    <div class="stat"><span class="v">${t.fib} g</span><span class="k">fibra</span></div>
-  </section>
-  <p class="muted small" style="max-width:68ch">Não precisa contar caloria. Se a média do peso não cair em 3 semanas, tire uns 150 kcal (cerca de 120 g de arroz cozido) ou some 2.000 passos. Proteína calculada com 1,7 a 2,0 g por kg de um peso de referência de ${fmt1(t.ref)} kg (IMC 25), prática comum em obesidade.</p>
   <section class="grid2" style="align-items:start">
     <div class="wrap" style="gap:18px;align-items:center;flex-wrap:nowrap">${plateSVG()}
       <div class="stack" style="gap:6px"><h2>O prato</h2>
@@ -1992,7 +2020,14 @@ function viewComida(st) {
       <p class="muted small" style="padding-top:8px">Pesos de comida pronta. Lanche das 16h: cerca de ${P.meals.lanche.prot} g de proteína${P.meals.cafe ? `; café da manhã: cerca de ${P.meals.cafe.prot} g` : ''}.</p>
       ${falta ? `<p class="small" style="padding-top:6px">Faltam cerca de ${falta} g de proteína por refeição para a meta. Complete com iogurte, leite ou proteína em pó (veja o rótulo); vale falar com um nutricionista.</p>` : ''}</div>
   </section>
-  <p class="muted small" style="max-width:68ch">Como o app chega nas gramas: ${f.cafe === 'pula' ? 'almoço 35%, lanche 20% e jantar 30% das calorias' : 'café 20%, almoço 30%, lanche 15% e jantar 25% das calorias'}; o resto fica para fruta, café e extras. No almoço e no jantar, 20% vão para óleo e salada, a proteína vem da meta e o que sobra vira 70% arroz e 30% ${veg ? 'lentilha' : 'feijão'}. É uma regra do app para dar um ponto de partida, não uma prescrição. Valores por 100 g da Tabela TACO (Unicamp); peso das colheres e conchas da tabela de medidas caseiras da Faculdade de Nutrição da UFG.</p>
+  <section class="stats">
+    <div class="stat"><span class="v">${fmtInt(t.kcal)}</span><span class="k">kcal por dia, estimativa (gasto ~${fmtInt(t.tdee)} − 500${t.kcal > Math.round((t.tdee - 500) / 50) * 50 ? ", com piso de segurança" : ""})</span></div>
+    <div class="stat"><span class="v">${t.pMin}–${t.pMax} g</span><span class="k">proteína por dia</span></div>
+    <div class="stat"><span class="v">~${fmt1(t.agua).replace(",0", "")} L</span><span class="k">água (regra prática)</span></div>
+    <div class="stat"><span class="v">${t.fib} g</span><span class="k">fibra</span></div>
+  </section>
+  <p class="muted small" style="max-width:68ch">Não precisa contar caloria. Se a média do peso não cair em 3 semanas, tire uns 150 kcal (cerca de 120 g de arroz cozido) ou some 2.000 passos. Proteína calculada com 1,7 a 2,0 g por kg de um peso de referência de ${fmt1(t.ref)} kg (IMC 25), prática comum em obesidade.</p>
+  <details class="more"><summary><h3>Como o app chega nas gramas</h3></summary><p class="muted small" style="max-width:68ch;padding-top:10px"> ${f.cafe === 'pula' ? 'almoço 35%, lanche 20% e jantar 30% das calorias' : 'café 20%, almoço 30%, lanche 15% e jantar 25% das calorias'}; o resto fica para fruta, café e extras. No almoço e no jantar, 20% vão para óleo e salada, a proteína vem da meta e o que sobra vira 70% arroz e 30% ${veg ? 'lentilha' : 'feijão'}. É uma regra do app para dar um ponto de partida, não uma prescrição. Valores por 100 g da Tabela TACO (Unicamp); peso das colheres e conchas da tabela de medidas caseiras da Faculdade de Nutrição da UFG.</p></details>
   <section class="stack"><h2>Cardápio da semana</h2>
     <div class="daysel" role="tablist">${MENU.map((x, i) => `<button class="chip" role="tab" aria-pressed="${i + 1 === di}" data-act="menu:${i + 1}">${x.d}</button>`).join('')}</div>
     <div>${dayMeals(st, P, MENU[di - 1]).map(([k, v]) => `<div class="meal"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>
@@ -2005,8 +2040,8 @@ function viewComida(st) {
   </section>
   ${tips.length ? `<section class="grid2">${tips.join('')}</section>` : ''}
   ${st.profile.fam ? `<div class="note"><p><b>Diabetes na família.</b> Histórico familiar aumenta o risco de diabetes tipo 2, por isso cortar doce faz sentido para você. No check-up, peça glicemia de jejum e hemoglobina glicada.</p></div>` : ''}
-  <section class="stack"><h2>Quanto de proteína tem</h2>
-    <div style="max-width:560px">
+  <details class="more"><summary><h2>Quanto de proteína tem</h2></summary>
+    <div style="max-width:560px;padding-top:10px">
       ${prt('1 ovo cozido (50 g)', 'ovo', 50)}
       ${veg ? '' : prt('100 g de peito de frango grelhado', 'frango', 100) + prt('100 g de patinho grelhado', 'patinho', 100) + prt('100 g de atum em conserva', 'atum', 100)}
       ${prt('1 concha média cheia de feijão (160 g)', 'feijao', 160)}
@@ -2017,18 +2052,18 @@ function viewComida(st) {
       <div class="row"><span>Leite, whey, iogurte grego</span><span class="num muted">veja o rótulo</span></div>
     </div>
     <p class="muted small">Valores da Tabela TACO (Unicamp) e pesos de medidas caseiras da UFG.</p>
-  </section>
-  <section class="stack"><h2>Lista de compras base</h2>
-    <p class="muted" style="max-width:68ch">${lacFix(veg ? 'Ovos (3 dúzias), queijo minas, iogurte natural, leite, lentilha, grão-de-bico, feijão, tofu, pão integral, rap10, aveia, frutas da estação, folhas, tomate, cebola, cenoura, vagem, brócolis, espinafre e abobrinha, batata e batata-doce, arroz, potes de marmita, chocolate 70% (para o doce planejado).'
+  </details>
+  <details class="more"><summary><h2>Lista de compras base</h2></summary>
+    <p class="muted" style="max-width:68ch;padding-top:10px">${lacFix(veg ? 'Ovos (3 dúzias), queijo minas, iogurte natural, leite, lentilha, grão-de-bico, feijão, tofu, pão integral, rap10, aveia, frutas da estação, folhas, tomate, cebola, cenoura, vagem, brócolis, espinafre e abobrinha, batata e batata-doce, arroz, potes de marmita, chocolate 70% (para o doce planejado).'
       : 'Ovos (2 dúzias), peito de frango, patinho moído, atum em lata, tilápia ou sardinha, iogurte natural, queijo branco, leite, pão integral, rap10, aveia, grão-de-bico, frutas da estação, folhas, tomate, cebola, cenoura, vagem, brócolis e abobrinha, batata e batata-doce, arroz, feijão, potes de marmita, chocolate 70% (para o doce planejado).', f.lac)}</p>
     <p class="muted small">Uma balança de cozinha ajuda nas primeiras semanas. Depois de pesar algumas vezes, o olho aprende.</p>
-  </section>`;
+  </details>`;
 }
 
 // ---------- Saber ----------
 function viewSaber(st) {
-  const seg = `<div class="seg" role="tablist"><button aria-pressed="${UI.saber === 'ex'}" data-act="saber:ex">Por movimento</button><button aria-pressed="${UI.saber === 'musc'}" data-act="saber:musc">Por músculo</button><button aria-pressed="${UI.saber === 'sci'}" data-act="saber:sci">Ciência</button></div>`;
-  if (UI.saber === 'sci') return `<div class="stack"><p class="eyebrow">Saber</p><h1>A ciência por trás do plano</h1>${seg}</div>${SCIENCE(st)}`;
+  const seg = `<div class="seg" role="tablist"><button aria-pressed="${UI.saber === 'ex'}" data-act="saber:ex">Movimento</button><button aria-pressed="${UI.saber === 'musc'}" data-act="saber:musc">Músculo</button><button aria-pressed="${UI.saber === 'sci'}" data-act="saber:sci">Ciência</button></div>`;
+  if (UI.saber === 'sci') return `<div class="stack"><h1>A ciência por trás do plano</h1>${seg}</div>${SCIENCE(st)}`;
   const frames = `<label class="check" style="border:0"><input type="checkbox" id="in-frames" ${UI.frames ? 'checked' : ''}><span>Mostrar as posições paradas de cada movimento</span></label>`;
   const card = id => { const e = LIB[id], ok = allowed(st, id), rung = ALT_OF[id] || id, pat = Object.keys(LADDERS).find(p => LADDERS[p].includes(rung)), isCur = ok && pat && allowed(st, rung) && exFor(st, pat) === rung;
     return `<div class="libitem"><div class="libfig" data-fig="${id}"></div>
@@ -2037,7 +2072,7 @@ function viewSaber(st) {
       ${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`; };
   if (UI.saber === 'musc') {
     const [, name, main, also] = MUSCLES.find(m => m[0] === UI.musc) || MUSCLES[0], cur = (MUSCLES.find(m => m[0] === UI.musc) || MUSCLES[0])[0];
-    return `<div class="stack"><p class="eyebrow">Saber</p><h1>Exercícios por músculo</h1>${seg}
+    return `<div class="stack"><h1>Exercícios por músculo</h1>${seg}
       <p class="muted" style="max-width:68ch">Escolha o músculo. Primeiro vêm os exercícios em que ele é o principal; depois, os em que ele ajuda.</p>
       <div class="wrap">${MUSCLES.map(([k, n]) => `<button class="chip" aria-pressed="${k === cur}" data-act="musc:${k}">${n}</button>`).join('')}</div>${frames}</div>
       <section class="stack"><h2>${name}: músculo principal</h2><div class="lib">${main.map(card).join('')}</div></section>
@@ -2045,7 +2080,7 @@ function viewSaber(st) {
   }
   const groups = Object.entries(LADDERS).map(([pat, lad]) => `<section class="stack"><h2>${PAT_NAME[pat]}</h2><div class="lib">${lad.flatMap(id => ALT[id] ? [id, ALT[id]] : [id]).map(card).join('')}</div></section>`).join('');
   const extra = ['marcha', 'circulos', 'dobradica', 'meio_agacha', 'respira', 'flexor', 'panturrilha', 'alcance'];
-  return `<div class="stack"><p class="eyebrow">Saber</p><h1>Biblioteca de movimentos</h1>${seg}
+  return `<div class="stack"><h1>Biblioteca de movimentos</h1>${seg}
     <p class="muted" style="max-width:68ch">Cada padrão tem uma escada. Você começa no primeiro degrau e o app sobe ou desce conforme você avalia os treinos.</p>
     ${frames}</div>
     ${groups}
@@ -2507,7 +2542,7 @@ document.addEventListener('click', e => {
   const parts = b.dataset.act.split(':'); act(parts[0], parts[1], parts[2], b);
 });
 // "Semana, hábitos, passos e pausas" continua aberto depois de marcar um hábito (a tela é redesenhada).
-document.addEventListener('toggle', e => { if (e.target.id === 'hoje-mais') UI.hojeMais = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.id === 'hoje-mais') UI.hojeMais = e.target.open; else if (e.target.id === 'agenda-mes') UI.agendaMes = e.target.open; }, true);
 document.addEventListener('change', e => {
   const t = e.target, st = Store.st;
   if ((t.id === 'su-h' || t.id === 'pf-h') && t.value > 0 && t.value < 3) t.value = Math.round(t.value * 100); // 1,87 (metros) vira 187
