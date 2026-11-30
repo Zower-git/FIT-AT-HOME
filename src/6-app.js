@@ -337,6 +337,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const parts = b.dataset.act.split(':'); act(parts[0], parts[1], parts[2], b);
 });
+// "Semana, hábitos, passos e pausas" continua aberto depois de marcar um hábito (a tela é redesenhada).
+document.addEventListener('toggle', e => { if (e.target.id === 'hoje-mais') UI.hojeMais = e.target.open; }, true);
 document.addEventListener('change', e => {
   const t = e.target, st = Store.st;
   if ((t.id === 'su-h' || t.id === 'pf-h') && t.value > 0 && t.value < 3) t.value = Math.round(t.value * 100); // 1,87 (metros) vira 187

@@ -70,26 +70,29 @@ function viewHoje(st) {
   const works = sess.items.filter(i => i.k === 'work' && i.round === 1);
   const title = doneToday ? 'Treino feito. Boa!' : planned ? 'Hoje tem treino.' : 'Hoje é descanso.';
   const dd = diffDays(st.profile.start, today), dayTxt = dd >= 0 ? `dia ${dd + 1} da virada` : dd === -1 ? 'a virada começa amanhã' : `a virada começa em ${-dd} dias`;
-  const notes = suggestions(st, today).map(s => `<div class="note${s.hi ? ' hi' : ''}"><div class="stack" style="gap:8px"><p>${esc(s.t)}</p>${s.act ? `<div><button class="btn" data-act="sug:${s.id}">${esc(s.act)}</button></div>` : ''}</div></div>`).join('');
+  // Avisos do dia vão para dentro do cartão do treino, em texto (o botão do treino fica na primeira tela).
+  const notes = suggestions(st, today).map(s => `<p class="small${s.hi ? '' : ' muted'}">${esc(s.t)}</p>${s.act ? `<div><button class="btn" data-act="sug:${s.id}">${esc(s.act)}</button></div>` : ''}`).join('');
+  const habDay = HABITS[Math.floor(parseKey(today).getTime() / 864e5) % HABITS.length]; // hábito do dia: gira um por dia
+  const habRow = ([id, n, d]) => `<label class="check"><input type="checkbox" data-hab="${id}" ${day.hab && day.hab[id] ? 'checked' : ''}><span><b>${n}</b><br><span class="muted small">${d}</span></span></label>`;
+  const startTxt = `Fazer ${W.n} · ${Math.round(sess.total / 60)} min`;
   const weekDays = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = addDays(ws, i), s = dayState(st, k, today);
     return `<button class="day ${s === 'done' ? 'done' : s === 'miss' ? 'miss' : s === 'plan' || s === 'ok' ? 'plan' : ''}${k === today ? ' today' : ''}" data-act="day:${k}" aria-label="${longDate(k)}"><span>${DOW[i]}</span><b>${parseKey(k).getDate()}</b></button>`; }).join('');
   const med = st.profile.health && st.sessions.length < (st.profile.healthAt || 0) + 3 ? `<div class="note hi"><p><b>Você marcou um item de saúde.</b> ${st.profile.healthAt ? '' : 'O plano começou no nível mais fácil. '}Fale com um médico antes de aumentar o esforço e pare se sentir dor no peito, tontura ou falta de ar fora do normal.</p></div>` : '';
   const sat = weekday(today) === 6 && st.profile.food.dif.includes('fds') ? `<div class="note"><p>Sábado: a pizza ou o hambúrguer estão no plano. <a href="#comida">Veja como encaixar</a>.</p></div>` : '';
   return `
   <div class="stack">
-    <p class="eyebrow">${esc(longDate(today))} · ${dayTxt}</p>
-    <h1 class="hello"><span>${hello()}${st.profile.name ? ', ' + esc(st.profile.name) : ''}.</span><span class="t2">${title}</span></h1>
-    ${st.profile.name ? '' : '<div><button class="btn ghost small" data-act="name" style="padding-inline:0;justify-content:flex-start;text-align:left;color:var(--strong)">Como quer ser chamado? Toque para pôr seu nome →</button></div>'}
-    <div class="wrap"><span class="pill hi">Fase ${st.phase.n} · ${ph.n}</span><span class="pill">Semana ${weekN}</span>${streak ? `<span class="pill">${ICON.flame}${streak} ${streak === 1 ? "semana cumprida" : "semanas cumpridas"} seguidas</span>` : ""}</div>
+    <p class="eyebrow">${esc(longDate(today))} · Fase ${st.phase.n} · ${ph.n} · Semana ${weekN}${streak ? ` · ${streak} ${streak === 1 ? 'semana cumprida' : 'semanas cumpridas'} seguidas` : ''}${dd < 0 ? ' · ' + dayTxt : ''}</p>
+    <h1 class="hello"><span class="t2">${title}</span></h1>
   </div>
-  ${notes || sat || med ? `<div class="stack">${med}${notes}${sat}</div>` : ''}
+  ${sat || med ? `<div class="stack">${med}${sat}</div>` : ''}
   <section class="today" aria-label="${doneToday ? 'Próximo treino' : planned ? 'Treino de hoje' : 'Próximo treino'}">
     <div class="hero-fig" data-fig="${works[0].ex}"></div>
     <div class="today-info">
       ${doneToday || !planned ? '<p class="eyebrow">Próximo treino</p>' : ''}
       <div><h2 class="display today-name">${W.n}</h2><p class="muted">${W.sub}</p></div>
       <div class="today-meta"><span><b data-count>${Math.round(sess.total / 60)}</b>min</span><span><b>${ROUNDS}</b>rodadas</span><span><b>${pT.work}s</b>de esforço</span><span><b>${pT.rest}s</b>de pausa</span></div>
-      ${doneToday ? '' : '<button class="btn primary big" data-act="start">Começar treino</button>'}
+      ${notes}
+      ${doneToday ? '' : `<button class="btn primary big start-in" data-act="start">${startTxt}</button>`}
       <div class="wrap"><button class="btn" data-act="short">Versão de 7 min</button><button class="btn ghost" data-act="pausa">Pausa ativa de 2 min</button></div>
       <p class="muted small">Esforço ${pT.rpe}.${sess.ret ? ' Ritmo de retomada.' : ''}</p>
       ${!planned && !doneToday ? '<p class="muted small">Descanso também é treino. Uma caminhada de 20 a 30 minutos soma muito hoje.</p>' : ''}
@@ -99,6 +102,9 @@ function viewHoje(st) {
     <div class="exlist">${works.map(i => { const lad = LADDERS[i.pat], lv = lad.indexOf(ALT_OF[i.ex] || i.ex) + 1;
       return `<div class="row top"><span>${esc(LIB[i.ex].n)}</span><span class="lv num">${PAT_NAME[i.pat]}, nível ${lv} de ${lad.length}</span></div>`; }).join('')}</div>
   </section>
+  <section class="stack" style="gap:0"><h2 style="padding-bottom:4px">Hábito do dia</h2>${habRow(habDay)}</section>
+  <details id="hoje-mais" class="more"${UI.hojeMais ? ' open' : ''}><summary><h2>Semana, hábitos, passos e pausas</h2><span class="pill num" aria-label="${habitScore(day)} de ${HABITS.length} hábitos feitos">${habitScore(day)}/${HABITS.length}</span></summary>
+  <div class="stack" style="gap:36px;padding-top:20px">
   <section class="stack">
     <div class="row" style="border:0;padding:0"><h2>Esta semana</h2><a href="#agenda" class="btn ghost">Ver agenda</a></div>
     <div class="week">${weekDays}</div>
@@ -118,10 +124,12 @@ function viewHoje(st) {
     </div>
     <div class="stack" style="gap:0">
       <div class="row" style="border:0;padding-block:0 8px"><h2>Hábitos de hoje</h2><span class="pill num">${habitScore(day)}/${HABITS.length}</span></div>
-      ${HABITS.map(([id, n, d]) => `<label class="check"><input type="checkbox" data-hab="${id}" ${day.hab && day.hab[id] ? 'checked' : ''}><span><b>${n}</b><br><span class="muted small">${d}</span></span></label>`).join('')}
+      ${HABITS.filter(h => h !== habDay).map(habRow).join('')}
     </div>
   </section>
-  ${st.why ? `<p class="why">“${esc(st.why)}”</p>` : `<p class="muted small">Dica: escreva em Jornada o seu porquê. Ele aparece aqui nos dias difíceis.</p>`}`;
+  </div></details>
+  ${st.why ? `<p class="why">“${esc(st.why)}”</p>` : `<p class="muted small">Dica: escreva em Jornada o seu porquê. Ele aparece aqui nos dias difíceis.</p>`}
+  ${planned && !doneToday ? `<button class="btn primary big dock" data-act="start">${startTxt}</button>` : ''}`;
 }
 
 // ---------- Agenda ----------
@@ -562,8 +570,9 @@ function cfgAjustes(st) {
 
 // Trilha: ordem sugerida das telas, com Voltar/Avançar no topo (compacto) e no fim (botões grandes).
 const TRAIL = [['hoje', 'Hoje', 'treino do dia'], ['agenda', 'Agenda', 'dias feitos e perdidos'], ['jornada', 'Jornada', 'peso e conquistas'], ['comida', 'Comida', 'cardápio da semana'], ['saber', 'Saber', 'movimentos e ciência']];
+// Hoje não tem trilha: o botão do treino fica preso embaixo e a trilha disputaria o mesmo lugar.
 function trailTop(tab) {
-  const i = TRAIL.findIndex(t => t[0] === tab); if (i < 0) return '';
+  const i = TRAIL.findIndex(t => t[0] === tab); if (i < 1) return '';
   const prev = TRAIL[i - 1], next = TRAIL[i + 1];
   return `<nav class="trail" aria-label="Trilha do app">
     ${prev ? `<a class="btn ghost" href="#${prev[0]}">← ${prev[1]}</a>` : '<span></span>'}
@@ -573,6 +582,7 @@ function trailTop(tab) {
 }
 function trailEnd(tab) {
   const i = TRAIL.findIndex(t => t[0] === tab);
+  if (i === 0) return '';
   if (i < 0) return `<nav class="trail-end solo" aria-label="Trilha do app"><a class="btn" href="#hoje">← Voltar ao início</a></nav>`;
   const prev = TRAIL[i - 1], next = TRAIL[i + 1];
   return `<nav class="trail-end${prev ? '' : ' solo'}" aria-label="Trilha do app">

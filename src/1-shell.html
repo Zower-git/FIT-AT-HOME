@@ -164,7 +164,18 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .today-meta b{font-family:var(--display);font-stretch:62%;font-size:30px;font-weight:800;color:var(--fg);line-height:1;font-variant-numeric:tabular-nums}
 .today .btn.primary.big{width:100%}
 .today .btn:not(.primary):not(.ghost){background:var(--sel2)}
-@media (max-width:720px){.today{grid-template-columns:1fr;gap:12px;padding:10px 10px 14px}.today .hero-fig{order:0;aspect-ratio:5/2;max-height:130px;width:100%}.today-info{gap:8px;padding-inline:4px}.hello{font-size:clamp(36px,9.6vw,64px)}}
+@media (max-width:720px){.today{grid-template-columns:1fr;gap:12px;padding:10px 10px 14px}.today .hero-fig{order:0;aspect-ratio:7/4;max-height:190px;width:100%}.today-info{gap:8px;padding-inline:4px}.hello{font-size:clamp(36px,9.6vw,64px)}}
+/* Botão do treino: no celular fica preso acima das abas, onde o polegar alcança; no computador fica no cartão. */
+.dock{display:none}
+@media (max-width:720px){#v-hoje:has(> .dock) .start-in{display:none}.dock{display:flex;position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(75px + env(safe-area-inset-bottom,0px));z-index:19;width:auto}#v-hoje:has(> .dock){padding-bottom:72px}#v-hoje{padding-top:14px}
+  /* shortcut: 75px = altura das abas (63) + 12; se as abas mudarem de altura, mudar aqui também */
+  html{scroll-padding-bottom:150px}#v-hoje:has(input:focus) > .dock{display:none}
+  body:has(#v-hoje:not([hidden]) > .dock) .toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
+.more > summary{display:flex;align-items:center;gap:12px;min-height:44px;padding-top:16px;border-top:1px solid var(--line);cursor:pointer;list-style:none}
+.more > summary::-webkit-details-marker{display:none}
+.more > summary h2{flex:1}
+.more > summary::after{content:"";width:12px;height:12px;margin:0 4px 4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s var(--ease)}
+.more[open] > summary::after{transform:rotate(225deg);margin-bottom:-4px}
 /* Hoje */
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
 @media (max-width:720px){.hero{grid-template-columns:1fr}}
