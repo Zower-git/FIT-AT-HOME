@@ -85,6 +85,11 @@ function viewHoje(st) {
     <h1 class="hello"><span class="t2">${title}</span></h1>
   </div>
   ${sat || med ? `<div class="stack">${med}${sat}</div>` : ''}
+  ${!planned && !doneToday ? `<section class="stack" style="gap:0"><h2 style="padding-bottom:4px">Descanso ativo</h2>
+    <p class="muted small" style="padding-bottom:6px">Hoje o corpo recupera. Mexer leve ajuda; não precisa suar.</p>
+    <label class="check"><input type="checkbox" data-rest="walk" ${day.rest && day.rest.walk ? 'checked' : ''}><span><b>Caminhada ao ar livre</b><br><span class="muted small">20 a 30 minutos, em ritmo de conversa. Conta 20 min nos seus minutos da semana.</span></span></label>
+    <label class="check"><input type="checkbox" data-rest="mob" ${day.rest && day.rest.mob ? 'checked' : ''}><span><b>Alongamento leve</b><br><span class="muted small">5 a 10 minutos: quadril, costas e ombros, sem forçar.</span></span></label>
+  </section>` : ''}
   <section class="today" aria-label="${doneToday ? 'Próximo treino' : planned ? 'Treino de hoje' : 'Próximo treino'}">
     <div class="hero-fig" data-fig="${works[0].ex}"></div>
     <div class="today-info">
@@ -95,7 +100,6 @@ function viewHoje(st) {
       ${doneToday ? '' : `<button class="btn primary big start-in" data-act="start">${startTxt}</button>`}
       <div class="wrap"><button class="btn" data-act="short">Versão de 7 min</button><button class="btn ghost" data-act="pausa">Pausa ativa de 2 min</button></div>
       <p class="muted small">Esforço ${pT.rpe}.${sess.ret ? ' Ritmo de retomada.' : ''}</p>
-      ${!planned && !doneToday ? '<p class="muted small">Descanso também é treino. Uma caminhada de 20 a 30 minutos soma muito hoje.</p>' : ''}
     </div>
   </section>
   <section class="stack" style="gap:0"><h2 style="padding-bottom:4px">${works.length} exercícios</h2>
@@ -578,26 +582,5 @@ function cfgAjustes(st) {
   </section>`;
 }
 
-// Trilha: ordem sugerida das telas, com Voltar/Avançar no topo (compacto) e no fim (botões grandes).
-const TRAIL = [['hoje', 'Hoje', 'treino do dia'], ['agenda', 'Agenda', 'dias feitos e perdidos'], ['jornada', 'Jornada', 'peso e conquistas'], ['comida', 'Comida', 'cardápio da semana'], ['saber', 'Saber', 'movimentos e ciência']];
-// Hoje não tem trilha: o botão do treino fica preso embaixo e a trilha disputaria o mesmo lugar.
-function trailTop(tab) {
-  const i = TRAIL.findIndex(t => t[0] === tab); if (i < 1) return '';
-  const prev = TRAIL[i - 1], next = TRAIL[i + 1];
-  return `<nav class="trail" aria-label="Trilha do app">
-    ${prev ? `<a class="btn ghost" href="#${prev[0]}">← ${prev[1]}</a>` : '<span></span>'}
-    <span class="trail-step"><span class="trail-dots">${TRAIL.map((t, j) => `<i class="${j < i ? 'd' : j === i ? 'on' : ''}"></i>`).join('')}</span>${i + 1} de ${TRAIL.length}</span>
-    ${next ? `<a class="btn" href="#${next[0]}">${next[1]} →</a>` : '<a class="btn" href="#hoje">Início</a>'}
-  </nav>`;
-}
-function trailEnd(tab) {
-  const i = TRAIL.findIndex(t => t[0] === tab);
-  if (i === 0) return '';
-  if (i < 0) return `<nav class="trail-end solo" aria-label="Trilha do app"><a class="btn" href="#hoje">← Voltar ao início</a></nav>`;
-  const prev = TRAIL[i - 1], next = TRAIL[i + 1];
-  return `<nav class="trail-end${prev ? '' : ' solo'}" aria-label="Trilha do app">
-    ${prev ? `<a class="btn" href="#${prev[0]}">← Voltar<small>${prev[1]}</small></a>` : ''}
-    ${next ? `<a class="btn primary next" href="#${next[0]}">Avançar →<small>${next[1]} · ${next[2]}</small></a>`
-           : `<a class="btn primary next" href="#hoje">Concluir →<small>Voltar ao início</small></a>`}
-  </nav>`;
-}
+// Sem trilha "x de 5": as abas de baixo já são a navegação. Telas fora das abas (ex.: Configuração) ganham só o botão de voltar.
+const trailEnd = tab => TABS.includes(tab) ? '' : `<nav class="trail-end solo" aria-label="Voltar"><a class="btn" href="#hoje">← Voltar ao início</a></nav>`;

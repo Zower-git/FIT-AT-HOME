@@ -246,7 +246,7 @@ function render() {
     v.innerHTML = Store.mode === 'init'
       ? `<div class="hero"><div class="stack"><p class="eyebrow">Virada 15</p><h1>Carregando seu plano…</h1><p class="muted">Treinos de 15 minutos, comida sem dieta maluca e acompanhamento diário.</p></div><div class="hero-fig" data-fig="sentar_levantar"></div></div>`
       : viewSetup();
-  } else v.innerHTML = trailTop(tab) + VIEWS[tab](st) + trailEnd(tab);
+  } else v.innerHTML = VIEWS[tab](st) + trailEnd(tab);
   $$('[data-fig]', v).forEach(b => mountFig(b, b.dataset.fig));
   $$('[data-frames]', v).forEach(b => b.appendChild(framesStrip(b.dataset.frames)));
   v.classList.toggle('enter', enter && !REDUCE);
@@ -358,6 +358,13 @@ document.addEventListener('change', e => {
     const box = $(`[data-hab="${id}"]`); box && box.classList.add('pop');
     if (before < HABITS.length && habitScore(d) === HABITS.length) { burstAt(box, 30); sparks(0, 0, 36, true); toast('Todos os hábitos de hoje. Dia completo!'); }
     else burstAt(box, 12);
+    return;
+  }
+  if (t.dataset.rest) {
+    const d = dayObj(today); d.rest = d.rest || {}; d.rest[t.dataset.rest] = t.checked;
+    if (t.dataset.rest === 'walk') d.walk = Math.max(0, (d.walk || 0) + (t.checked ? 20 : -20)); // a caminhada de descanso entra nos minutos da semana
+    evalBadges(st, today); commit();
+    const box = $(`[data-rest="${t.dataset.rest}"]`); if (box) { box.focus(); if (t.checked) { box.classList.add('pop'); burstAt(box, 12); } }
     return;
   }
   if (t.dataset.meal) {

@@ -56,19 +56,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .home[aria-current="page"]{background:var(--sel)}
 @media (max-width:420px){.brand-name{display:none}}
 /* Trilha Voltar/Avançar */
-.trail{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:-16px}
-.trail .btn{min-height:40px;padding-inline:12px;font-size:14px}
-.trail-step{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:650;color:var(--muted)}
-.trail-dots{display:flex;gap:4px}
-.trail-dots i{width:7px;height:7px;border-radius:999px;background:var(--line)}
-.trail-dots i.d{background:var(--muted)}
-.trail-dots i.on{width:20px;background:var(--accent)}
 .trail-end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;padding-top:20px;border-top:1px solid var(--line)}
 .trail-end.solo{grid-template-columns:1fr}
 .trail-end .btn{flex-direction:column;align-items:flex-start;gap:2px;min-height:68px;font-size:17px;text-align:left}
-.trail-end .btn small{font-size:13px;font-weight:500}
-.trail-end .next{align-items:flex-end;text-align:right}
-@media (max-width:720px){.trail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 68px);z-index:8;background:var(--bg);padding-block:6px 8px;margin-top:-10px;border-bottom:1px solid var(--line)}} /* celular: trilha fica presa logo abaixo do topo */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 
 /* Navegação: no topo em telas largas, barra inferior no celular */
@@ -177,7 +167,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 @media (max-width:720px){.today{grid-template-columns:1fr;gap:12px;padding:10px 10px 14px}.today .hero-fig{order:0;aspect-ratio:7/4;max-height:190px;width:100%}.today-info{gap:8px;padding-inline:4px}.hello{font-size:clamp(36px,9.6vw,64px)}}
 /* Botão do treino: no celular fica preso acima das abas, onde o polegar alcança; no computador fica no cartão. */
 .dock{display:none}
-@media (max-width:720px){#v-hoje:has(> .dock) .start-in{display:none}.dock{display:flex;position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(75px + env(safe-area-inset-bottom,0px));z-index:19;width:auto}#v-hoje:has(> .dock){padding-bottom:72px}#v-hoje{padding-top:14px}
+@media (max-width:720px){#v-hoje:has(> .dock) .start-in{display:none}.dock{display:flex;position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(75px + env(safe-area-inset-bottom,0px));z-index:19;width:auto}#v-hoje:has(> .dock){padding-bottom:72px}[id^="v-"]{padding-top:14px}
   /* shortcut: 75px = altura das abas (63) + 12; se as abas mudarem de altura, mudar aqui também */
   html{scroll-padding-bottom:150px}#v-hoje:has(input:focus) > .dock{display:none}
   body:has(#v-hoje:not([hidden]) > .dock) .toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
@@ -380,7 +370,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 
 <script>
 // Versão mostrada no fim de Configuração; o build troca pelo número do package.json mais um código do conteúdo.
-const APP_VERSION = '0.9.0 beta (faf02da)';
+const APP_VERSION = '0.9.0 beta (a7907b2)';
 // ===== 2-data.js — movimentos, exercícios, treinos, fases, conteúdo =====
 // Poses: h = quadril [x,y]; t = ângulo do tronco (graus, 0 = direita, -90 = para cima);
 // a = alvo das mãos [perto, longe]; l = alvo dos tornozelos [perto, longe]; f = ângulo dos pés;
@@ -1596,6 +1586,11 @@ function viewHoje(st) {
     <h1 class="hello"><span class="t2">${title}</span></h1>
   </div>
   ${sat || med ? `<div class="stack">${med}${sat}</div>` : ''}
+  ${!planned && !doneToday ? `<section class="stack" style="gap:0"><h2 style="padding-bottom:4px">Descanso ativo</h2>
+    <p class="muted small" style="padding-bottom:6px">Hoje o corpo recupera. Mexer leve ajuda; não precisa suar.</p>
+    <label class="check"><input type="checkbox" data-rest="walk" ${day.rest && day.rest.walk ? 'checked' : ''}><span><b>Caminhada ao ar livre</b><br><span class="muted small">20 a 30 minutos, em ritmo de conversa. Conta 20 min nos seus minutos da semana.</span></span></label>
+    <label class="check"><input type="checkbox" data-rest="mob" ${day.rest && day.rest.mob ? 'checked' : ''}><span><b>Alongamento leve</b><br><span class="muted small">5 a 10 minutos: quadril, costas e ombros, sem forçar.</span></span></label>
+  </section>` : ''}
   <section class="today" aria-label="${doneToday ? 'Próximo treino' : planned ? 'Treino de hoje' : 'Próximo treino'}">
     <div class="hero-fig" data-fig="${works[0].ex}"></div>
     <div class="today-info">
@@ -1606,7 +1601,6 @@ function viewHoje(st) {
       ${doneToday ? '' : `<button class="btn primary big start-in" data-act="start">${startTxt}</button>`}
       <div class="wrap"><button class="btn" data-act="short">Versão de 7 min</button><button class="btn ghost" data-act="pausa">Pausa ativa de 2 min</button></div>
       <p class="muted small">Esforço ${pT.rpe}.${sess.ret ? ' Ritmo de retomada.' : ''}</p>
-      ${!planned && !doneToday ? '<p class="muted small">Descanso também é treino. Uma caminhada de 20 a 30 minutos soma muito hoje.</p>' : ''}
     </div>
   </section>
   <section class="stack" style="gap:0"><h2 style="padding-bottom:4px">${works.length} exercícios</h2>
@@ -2089,29 +2083,8 @@ function cfgAjustes(st) {
   </section>`;
 }
 
-// Trilha: ordem sugerida das telas, com Voltar/Avançar no topo (compacto) e no fim (botões grandes).
-const TRAIL = [['hoje', 'Hoje', 'treino do dia'], ['agenda', 'Agenda', 'dias feitos e perdidos'], ['jornada', 'Jornada', 'peso e conquistas'], ['comida', 'Comida', 'cardápio da semana'], ['saber', 'Saber', 'movimentos e ciência']];
-// Hoje não tem trilha: o botão do treino fica preso embaixo e a trilha disputaria o mesmo lugar.
-function trailTop(tab) {
-  const i = TRAIL.findIndex(t => t[0] === tab); if (i < 1) return '';
-  const prev = TRAIL[i - 1], next = TRAIL[i + 1];
-  return `<nav class="trail" aria-label="Trilha do app">
-    ${prev ? `<a class="btn ghost" href="#${prev[0]}">← ${prev[1]}</a>` : '<span></span>'}
-    <span class="trail-step"><span class="trail-dots">${TRAIL.map((t, j) => `<i class="${j < i ? 'd' : j === i ? 'on' : ''}"></i>`).join('')}</span>${i + 1} de ${TRAIL.length}</span>
-    ${next ? `<a class="btn" href="#${next[0]}">${next[1]} →</a>` : '<a class="btn" href="#hoje">Início</a>'}
-  </nav>`;
-}
-function trailEnd(tab) {
-  const i = TRAIL.findIndex(t => t[0] === tab);
-  if (i === 0) return '';
-  if (i < 0) return `<nav class="trail-end solo" aria-label="Trilha do app"><a class="btn" href="#hoje">← Voltar ao início</a></nav>`;
-  const prev = TRAIL[i - 1], next = TRAIL[i + 1];
-  return `<nav class="trail-end${prev ? '' : ' solo'}" aria-label="Trilha do app">
-    ${prev ? `<a class="btn" href="#${prev[0]}">← Voltar<small>${prev[1]}</small></a>` : ''}
-    ${next ? `<a class="btn primary next" href="#${next[0]}">Avançar →<small>${next[1]} · ${next[2]}</small></a>`
-           : `<a class="btn primary next" href="#hoje">Concluir →<small>Voltar ao início</small></a>`}
-  </nav>`;
-}
+// Sem trilha "x de 5": as abas de baixo já são a navegação. Telas fora das abas (ex.: Configuração) ganham só o botão de voltar.
+const trailEnd = tab => TABS.includes(tab) ? '' : `<nav class="trail-end solo" aria-label="Voltar"><a class="btn" href="#hoje">← Voltar ao início</a></nav>`;
 
 // ===== 6-app.js — player de treino, rotas, eventos, início =====
 const PL = { on: false, items: [], i: 0, left: 0, paused: false, last: 0, sess: null, kind: '', figEx: '', wake: null, ac: null, half: false, beeped: -1, elapsed: 0, timer: 0, ratings: {}, r: '', mood: 0, deferRender: false };
@@ -2361,7 +2334,7 @@ function render() {
     v.innerHTML = Store.mode === 'init'
       ? `<div class="hero"><div class="stack"><p class="eyebrow">Virada 15</p><h1>Carregando seu plano…</h1><p class="muted">Treinos de 15 minutos, comida sem dieta maluca e acompanhamento diário.</p></div><div class="hero-fig" data-fig="sentar_levantar"></div></div>`
       : viewSetup();
-  } else v.innerHTML = trailTop(tab) + VIEWS[tab](st) + trailEnd(tab);
+  } else v.innerHTML = VIEWS[tab](st) + trailEnd(tab);
   $$('[data-fig]', v).forEach(b => mountFig(b, b.dataset.fig));
   $$('[data-frames]', v).forEach(b => b.appendChild(framesStrip(b.dataset.frames)));
   v.classList.toggle('enter', enter && !REDUCE);
@@ -2473,6 +2446,13 @@ document.addEventListener('change', e => {
     const box = $(`[data-hab="${id}"]`); box && box.classList.add('pop');
     if (before < HABITS.length && habitScore(d) === HABITS.length) { burstAt(box, 30); sparks(0, 0, 36, true); toast('Todos os hábitos de hoje. Dia completo!'); }
     else burstAt(box, 12);
+    return;
+  }
+  if (t.dataset.rest) {
+    const d = dayObj(today); d.rest = d.rest || {}; d.rest[t.dataset.rest] = t.checked;
+    if (t.dataset.rest === 'walk') d.walk = Math.max(0, (d.walk || 0) + (t.checked ? 20 : -20)); // a caminhada de descanso entra nos minutos da semana
+    evalBadges(st, today); commit();
+    const box = $(`[data-rest="${t.dataset.rest}"]`); if (box) { box.focus(); if (t.checked) { box.classList.add('pop'); burstAt(box, 12); } }
     return;
   }
   if (t.dataset.meal) {
