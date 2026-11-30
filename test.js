@@ -178,5 +178,12 @@ for (const food of [{ cafe: 'pula', dieta: 'tudo' }, { cafe: 'casa', dieta: 'tud
   st.days['2026-11-28'].bad.mal = true; st.days['2026-11-27'] = { bad: { mal: true } }; st.days['2026-11-26'] = { bad: { mal: true } }; r = recovery(st, hoje);
   assert(/nutricionista/.test(r.alert), 'passar mal em 3 dias da semana manda procurar nutricionista');
   assert.strictEqual(recovery(st, '2026-12-10'), null, 'passou de 3 dias: sem orientação'); }
+// gasto estimado: passos e treino
+{ const st = fresh(); // 100 kg, 180 cm, homem
+  assert.strictEqual(stepKcal(st, 8000), 299); assert.strictEqual(stepKcal(st, 0), 0);
+  st.profile.sex = 'f'; assert.strictEqual(stepKcal(st, 8000), 297); st.profile.sex = 'm';
+  assert.strictEqual(workoutKcal(st, [{ k: 'work', ex: 'agacha_livre', sec: 60 }]), 5, '(3,8 − 1) × 100 kg × 1 min');
+  assert.strictEqual(exMET('burpee'), 7.5); assert.strictEqual(exMET('prancha'), 2.8); assert.strictEqual(exMET('agacha_sumo'), exMET('agacha_livre'), 'o alternado herda a faixa do degrau');
+  for (const id of Object.keys(LIB)) assert(exMET(id) >= 2.3 && exMET(id) <= 7.5, 'MET fora da faixa: ' + id); }
 console.log('ok: todas as regras passaram');
 `);

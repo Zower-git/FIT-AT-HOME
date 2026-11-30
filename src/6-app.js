@@ -225,6 +225,7 @@ const TABS = ['hoje', 'agenda', 'jornada', 'comida', 'saber'];
 const VIEWS = { hoje: viewHoje, agenda: viewAgenda, jornada: viewJornada, comida: viewComida, saber: viewSaber };
 let renderedDay = '';
 function route() {
+  if (UI.ov) { UI.ov = false; hideSheet(); }
   let h = (location.hash || '#hoje').slice(1);
   if (h === 'ajustes') { h = 'hoje'; try { history.replaceState(null, '', '#hoje'); } catch (e) {} UI.wantCfg = true; }
   if (h === 'poses') { UI.saber = 'ex'; UI.frames = true; h = 'saber'; }
@@ -254,9 +255,16 @@ function render() {
   placeInd();
   if (UI.cfg) { if (!st) closeSheet(); else { const sh = $('#sheet'), y = sh.scrollTop; sh.innerHTML = sheetCfg(st); sh.scrollTop = y; } } // janela aberta acompanha a mudança
 }
-function openSheet(html) { UI.cfg = false; $('#sheet-wrap').classList.remove('mid'); $('#sheet').innerHTML = html; $('#sheet-wrap').hidden = false; const f = $('#sheet button'); f && f.focus(); }
+// Voltar do celular (botão ou deslize) fecha a janela aberta em vez de sair da tela: abrir empurra uma entrada no histórico, fechar a desfaz.
+function openSheet(html) {
+  UI.cfg = false; $('#sheet-wrap').classList.remove('mid'); $('#sheet').innerHTML = html; $('#sheet-wrap').hidden = false;
+  if (!UI.ov) { UI.ov = true; try { history.pushState({ ov: 1 }, ''); } catch (e) {} }
+  const f = $('#sheet button'); f && f.focus();
+}
 function openCfg() { if (!Store.st) return; openSheet(sheetCfg(Store.st)); UI.cfg = true; $('#sheet-wrap').classList.add('mid'); }
-function closeSheet() { UI.cfg = false; $('#sheet-wrap').hidden = true; $('#sheet').innerHTML = ''; }
+function hideSheet() { UI.cfg = false; $('#sheet-wrap').hidden = true; $('#sheet').innerHTML = ''; }
+function closeSheet() { const had = UI.ov; UI.ov = false; hideSheet(); if (had) try { history.back(); } catch (e) {} }
+window.addEventListener('popstate', () => { if (UI.ov) { UI.ov = false; hideSheet(); } });
 const dayObj = k => (Store.st.days[k] = Store.st.days[k] || {});
 function commit(opts) { save(); if (!opts || opts.render !== false) render(); }
 
@@ -362,8 +370,10 @@ document.addEventListener('change', e => {
   }
   if (t.dataset.sday) { // dia escolhido (hoje ou um dia da Agenda)
     const k = t.dataset.sday, d = dayObj(k);
-    if (t.id === 'sh-steps') d.steps = Math.round(num(t.value));
+    if (t.id === 'sh-steps') { d.steps = Math.round(num(t.value)); const e = $('#sh-kcal'); if (e) e.textContent = kcalTxt(st, d.steps); }
     else { const o = d[t.dataset.skind] = d[t.dataset.skind] || {}; o[t.dataset.sid] = t.checked; }
+    const det = t.closest('details'), cnt = det && det.querySelector('.cnt');
+    if (cnt) cnt.textContent = det.querySelectorAll('input:checked').length + (t.dataset.skind === 'hab' ? '/' + HABITS.length : '');
     evalBadges(st, today); return commit();
   }
   if (t.dataset.rest) {

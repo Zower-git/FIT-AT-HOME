@@ -173,7 +173,8 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
   body:has(#v-hoje:not([hidden]) > .dock) .toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
 .more > summary{display:flex;align-items:center;gap:12px;min-height:44px;padding-top:16px;border-top:1px solid var(--line);cursor:pointer;list-style:none}
 .more > summary::-webkit-details-marker{display:none}
-.more > summary h2{flex:1}
+.more > summary h2,.more > summary h3{flex:1}
+.cap1::first-letter{text-transform:uppercase}
 .more > summary::after{content:"";width:12px;height:12px;margin:0 4px 4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s var(--ease)}
 .more[open] > summary::after{transform:rotate(225deg);margin-bottom:-4px}
 /* Hoje */

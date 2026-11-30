@@ -44,6 +44,7 @@ function foodFields(pre, f) {
 // Marcação de um dia (Hoje e janela do dia na Agenda): data-sday = dia, data-skind = hab | bad
 const badRow = ([id, n], k, d) => `<label class="check"><input type="checkbox" data-sday="${k}" data-skind="bad" data-sid="${id}" ${d.bad && d.bad[id] ? 'checked' : ''}><span><b>${n}</b></span></label>`;
 const habRowDay = ([id, n], k, d) => `<label class="check"><input type="checkbox" data-sday="${k}" data-skind="hab" data-sid="${id}" ${d.hab && d.hab[id] ? 'checked' : ''}><span><b>${n}</b></span></label>`;
+const kcalTxt = (st, n) => n > 0 ? `≈ ${fmtInt(stepKcal(st, n))} kcal a mais do que ficar parado (estimativa)` : '';
 function viewSetup() {
   return `<div class="stack-lg" style="max-width:560px">
     <div class="stack"><p class="eyebrow">Começar</p><h1>Seu plano de 15 minutos</h1>
@@ -108,7 +109,7 @@ function viewHoje(st) {
       ${notes}
       ${doneToday ? '' : `<button class="btn primary big start-in" data-act="start">${startTxt}</button>`}
       <div class="wrap"><button class="btn" data-act="short">Versão de 7 min</button><button class="btn ghost" data-act="pausa">Pausa ativa de 2 min</button></div>
-      <p class="muted small">Esforço ${pT.rpe}.${sess.ret ? ' Ritmo de retomada.' : ''}</p>
+      <p class="muted small">Esforço ${pT.rpe}.${sess.ret ? ' Ritmo de retomada.' : ''} Gasto estimado: ≈ ${workoutKcal(st, sess.items)} kcal a mais do que ficar parado.</p>
     </div>
   </section>
   <section class="stack" style="gap:0"><h2 style="padding-bottom:4px">${works.length} exercícios</h2>
@@ -130,6 +131,7 @@ function viewHoje(st) {
       <label class="field">Passos <span class="muted" style="font-weight:500">meta de hoje: ${fmtInt(stepT)}</span>
         <input id="in-steps" type="number" inputmode="numeric" min="0" max="80000" placeholder="veja no celular" value="${day.steps || ''}"></label>
       <div class="meter acc"><i style="width:${Math.min(100, (day.steps || 0) / stepT * 100)}%"></i></div>
+      ${day.steps ? `<p class="muted small">${kcalTxt(st, day.steps)}</p>` : ''}
       <label class="field">Caminhada (minutos)<input id="in-walk" type="number" inputmode="numeric" min="0" max="600" value="${day.walk || ''}"></label>
       <div class="row"><span>Pausas ativas hoje <span class="muted small">(2 min cada)</span></span>
         <span class="wrap" style="align-items:center"><button class="btn" data-act="brk:-1" aria-label="Menos uma pausa">−</button><b class="num" style="min-width:2ch;text-align:center">${day.breaks || 0}</b><button class="btn" data-act="brk:1" aria-label="Mais uma pausa">+</button></span></div>
@@ -183,7 +185,7 @@ function viewAgenda(st) {
   </section>
   <section class="stack"><h2>Últimos 7 dias</h2>
     <div>${[0, 1, 2, 3, 4, 5, 6].map(i => addDays(today, -i)).filter(k => k >= st.profile.start).map(k => { const d = st.days[k] || {}, bad = badList(d);
-      return `<div class="row"><span>${esc(longDate(k))}<span class="sub muted small">${d.steps ? fmtInt(d.steps) + ' passos' : 'sem passos'} · ${habitScore(d)}/${HABITS.length} hábitos${bad.length ? ' · ' + bad.length + ' fora do plano' : ''}</span></span><button class="btn ghost" data-act="day:${k}" aria-label="Editar ${esc(longDate(k))}">Editar</button></div>`; }).join('') || '<p class="muted">Os dias aparecem aqui a partir do início da virada.</p>'}</div>
+      return `<div class="row"><span>${esc(longDate(k))}<span class="sub muted small">${d.steps ? fmtInt(d.steps) + ' passos · ≈ ' + fmtInt(stepKcal(st, d.steps)) + ' kcal' : 'sem passos'} · ${habitScore(d)}/${HABITS.length} hábitos${bad.length ? ' · ' + bad.length + ' fora do plano' : ''}</span></span><button class="btn ghost" data-act="day:${k}" aria-label="Editar ${esc(longDate(k))}">Editar</button></div>`; }).join('') || '<p class="muted">Os dias aparecem aqui a partir do início da virada.</p>'}</div>
   </section>
   <section class="stack"><h2>Treinos do mês</h2>
     ${inMonth.length ? `<div>${inMonth.map(s => `<div class="row"><span>${esc(longDate(s.d))}<span class="sub muted small">${WORKOUTS[s.w] ? WORKOUTS[s.w].n : 'Treino'}${s.short ? ' (7 min)' : ''} · ${s.min} min${s.r ? ' · ' + ratingName[s.r] : ''}${s.manual ? ' · marcado à mão' : ''}</span></span></div>`).join('')}</div>` : '<p class="muted">Nenhum treino neste mês ainda. O primeiro é o mais importante.</p>'}
@@ -192,15 +194,15 @@ function viewAgenda(st) {
 function sheetDay(st, k) {
   const today = todayKey(), ss = sessionsOn(st, k), s = dayState(st, k, today), d = st.days[k] || {}, planned = isPlanned(st, k) || st.excused.includes(k);
   const future = k > today;
-  return `<h2 id="sheet-title" style="text-transform:capitalize">${esc(longDate(k))}</h2>
+  return `<div class="row" style="border:0;padding:0"><h2 id="sheet-title" class="cap1">${esc(longDate(k))}</h2><button class="icon-btn" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="muted">${s === 'done' ? 'Treino feito.' : s === 'miss' ? 'Era dia de treino e ficou sem.' : s === 'exc' ? 'Falta justificada: não conta como falta.' : planned ? (future ? 'Dia de treino planejado.' : 'Dia de treino.') : 'Dia de descanso.'}</p>
     ${ss.map((x, i) => `<div class="row"><span>${WORKOUTS[x.w] ? WORKOUTS[x.w].n : 'Treino'} · ${x.min} min${x.r ? ' · ' + ratingName[x.r] : ''}${x.mood ? ' · ' + moodName[x.mood] : ''}</span><button class="btn" data-act="unmark:${k}:${i}">Desmarcar</button></div>`).join('')}
     ${!future && !ss.length ? `<div class="stack"><h3>Marcar treino feito</h3><div class="wrap">${rotationOf(st).map(w => `<button class="chip" data-act="mark:${k}:${w}">${WORKOUTS[w].n}</button>`).join('')}<button class="chip" data-act="mark:${k}:X">Outro (caminhada longa, esporte)</button></div></div>` : ''}
     ${planned && !ss.length ? `<button class="btn" data-act="exc:${k}">${st.excused.includes(k) ? 'Tirar justificativa' : 'Justificar falta (doença, viagem)'}</button>` : ''}
     ${future ? '' : `<label class="field">Passos <span class="muted" style="font-weight:500">meta: ${fmtInt(stepsTarget(st, k))}</span><input id="sh-steps" data-sday="${k}" type="number" inputmode="numeric" min="0" max="80000" placeholder="veja no celular" value="${d.steps || ''}"></label>
-    <div class="stack" style="gap:0"><h3 style="padding-bottom:4px">Hábitos</h3>${HABITS.map(h => habRowDay(h, k, d)).join('')}</div>
-    <div class="stack" style="gap:0"><h3 style="padding-bottom:4px">Fora do plano</h3>${BAD.map(b => badRow(b, k, d)).join('')}</div>`}
-    <button class="btn" data-close>Fechar</button>`;
+    <p class="muted small" id="sh-kcal">${kcalTxt(st, d.steps)}</p>
+    <details class="more"><summary><h3>Hábitos</h3><span class="pill num cnt">${habitScore(d)}/${HABITS.length}</span></summary>${HABITS.map(h => habRowDay(h, k, d)).join('')}</details>
+    <details class="more"><summary><h3>Fora do plano</h3><span class="pill num cnt">${badList(d).length}</span></summary>${BAD.map(b => badRow(b, k, d)).join('')}</details>`}`;
 }
 
 // ---------- Jornada ----------
@@ -478,7 +480,7 @@ function viewSaber(st) {
   const frames = `<label class="check" style="border:0"><input type="checkbox" id="in-frames" ${UI.frames ? 'checked' : ''}><span>Mostrar as posições paradas de cada movimento</span></label>`;
   const card = id => { const e = LIB[id], ok = allowed(st, id), rung = ALT_OF[id] || id, pat = Object.keys(LADDERS).find(p => LADDERS[p].includes(rung)), isCur = ok && pat && allowed(st, rung) && exFor(st, pat) === rung;
     return `<div class="libitem"><div class="libfig" data-fig="${id}"></div>
-      <div class="wrap" style="align-items:center"><h3>${esc(e.n)}</h3>${isCur ? '<span class="pill hi">seu nível</span>' : ''}${!ok ? `<span class="pill">${lockWhy(st, e)}</span>` : ''}${ALT[id] || ALT_OF[id] ? `<span class="pill">reveza com ${esc(LIB[ALT[id] || ALT_OF[id]].n)}</span>` : ''}</div>
+      <div class="wrap" style="align-items:center"><h3>${esc(e.n)}</h3>${isCur ? '<span class="pill hi">seu nível</span>' : ''}${!ok ? `<span class="pill">${lockWhy(st, e)}</span>` : ''}${ALT[id] || ALT_OF[id] ? `<span class="pill">reveza com ${esc(LIB[ALT[id] || ALT_OF[id]].n)}</span>` : ''}<span class="pill">≈ ${fmt1(exKcalMin(st, id)).replace(',0', '')} kcal por minuto</span></div>
       <ul class="pl-cues small">${e.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${e.seg ? `<p class="small"><b>Segurança:</b> ${esc(e.seg)}</p>` : ''}
       ${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`; };
   if (UI.saber === 'musc') {
@@ -495,7 +497,7 @@ function viewSaber(st) {
     <p class="muted" style="max-width:68ch">Cada padrão tem uma escada. Você começa no primeiro degrau e o app sobe ou desce conforme você avalia os treinos.</p>
     ${frames}</div>
     ${groups}
-    <section class="stack"><h2>Aquecimento, volta à calma e pausas</h2><div class="lib">${extra.map(id => `<div class="libitem"><div class="libfig" data-fig="${id}"></div><h3>${esc(LIB[id].n)}</h3><ul class="pl-cues small">${LIB[id].cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`).join('')}</div></section>`;
+    <section class="stack"><h2>Aquecimento, volta à calma e pausas</h2><div class="lib">${extra.map(id => `<div class="libitem"><div class="libfig" data-fig="${id}"></div><h3>${esc(LIB[id].n)}</h3><span class="pill">≈ ${fmt1(exKcalMin(st, id)).replace(',0', '')} kcal por minuto</span><ul class="pl-cues small">${LIB[id].cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`).join('')}</div></section>`;
 }
 const REF = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 // Faixas de IMC da OMS.
@@ -506,6 +508,8 @@ function SCIENCE(st) {
   <h2>Seu ponto de partida</h2>
   <p>IMC ${fmt1(bmi(kg, p.h))} (${fmt1(kg)} kg, ${p.h} cm). Pela OMS, isso é ${bmiClass(bmi(kg, p.h))}. Gasto em repouso estimado em ${fmtInt(t.tmb)} kcal pela equação de Mifflin-St Jeor, versão ${p.sex === "f" ? "feminina" : "masculina"} (${REF("Mifflin 1990", "https://doi.org/10.1093/ajcn/51.2.241")}), a mais precisa entre as comuns, mas que erra mais de 10% em parte das pessoas com obesidade (${REF('Frankenfield 2005', 'https://pubmed.ncbi.nlm.nih.gov/15883556/')}). Por isso a balança manda: se a média não cair em 3 semanas, ajuste.</p>
   <p>Fibra (${t.fib} g) e água (~${fmt1(t.agua).replace(",0", "")} L de bebida) seguem as ingestões adequadas das DRIs, que mudam por sexo e idade (${REF("fibra, DRI 2005", "https://nap.nationalacademies.org/catalog/10490")}; ${REF("água, DRI 2005", "https://nap.nationalacademies.org/catalog/10925")}). A água das DRIs é o total do dia; cerca de 80% vem de bebidas, o resto da comida.</p>
+  <h2>Como o app estima as calorias gastas</h2>
+  <p>Os números de gasto são estimativas, sempre contando só o que passa do que você gastaria parado. O erro pode ser de 20% ou mais, então use como ordem de grandeza. Passos: o app calcula o tamanho do seu passo pela altura (0,415 da altura para homem e 0,413 para mulher, de uma calculadora de passos, que não é estudo) e usa cerca de 0,5 kcal por kg por km, da equação de caminhada do ${REF('ACSM', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9547950')}; essa equação nasceu de dados de três homens treinados na esteira. Treino: kcal = (MET − 1) × kg × horas, com MET do ${REF('Compêndio de Atividades Físicas', 'https://pacompendium.com/conditioning-exercise')}. O Compêndio não tem valor por exercício, então cada movimento entra numa de quatro faixas (leve 2,8; moderada 3,8; circuito 5,0; vigorosa 7,5) por escolha do app. Em pessoas com obesidade, o MET comum pode superestimar o gasto em 20 a 30% (${REF('McMurray 2014', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4535334')}). Até relógios erram: nenhum de sete modelos ficou abaixo de 20% de erro (${REF('Shcherbina 2017', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5491979')}).</p>
   <h2>Por que este treino</h2>
   <ul><li>Para quem está sem treinar há anos, o ACSM indica corpo todo, 2 a 3 vezes por semana, 8 a 12 repetições, progredindo aos poucos (${REF('ACSM 2009', 'https://pubmed.ncbi.nlm.nih.gov/19204579/')}).</li>
   <li>A OMS recomenda 150 a 300 min por semana de atividade moderada e força em 2 dias ou mais (${REF('Bull et al. 2020', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/')}). Os treinos cobrem a força; caminhadas e pausas completam os minutos.</li>

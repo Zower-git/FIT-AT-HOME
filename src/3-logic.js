@@ -274,6 +274,20 @@ function recovery(st, today) {
   if (still) tips.push('Os últimos dias foram parados. Some uma caminhada de 10 minutos depois do almoço.');
   return { days: slip, tips: tips.slice(0, 5), alert: loops ? 'Se comer até passar mal virou rotina, ou você sente culpa e perde o controle, converse com um nutricionista ou médico. O app não substitui isso.' : null };
 }
+// Gasto estimado, em kcal A MAIS do que ficar parado (líquido). É estimativa: pode errar 20% ou mais.
+// Passos: passo = altura × 0,415 (homem) ou 0,413 (mulher), de uma calculadora de passos (não é estudo, fonte fraca).
+//   kcal = 0,5 × kg × km: equação de caminhada do ACSM (0,1 mL O2/kg/m, PMC9547950) com ~5 kcal por litro de O2 (arredondamento meu).
+// Treino: kcal = (MET − 1) × kg × horas, MET do Compendium of Physical Activities (pacompendium.com/conditioning-exercise):
+//   02024 = 2,8 calistenia leve (prancha, abdominal); 02022 = 3,8 moderada (flexão, avanço); 02035 = 5,0 circuito moderado;
+//   02020 = 7,5 vigorosa (polichinelo, burpee); 02101 = 2,3 alongamento leve. O Compendium não tem MET por exercício:
+//   a faixa de cada exercício e o 2,3 do descanso são escolha minha. Obesos: o MET comum pode superestimar 20 a 30% (McMurray 2014, PMC4535334).
+const MET_PAT = { plank: 2.8, core: 2.8, kcore: 2.8, back: 2.8, bridge: 2.8, squat: 3.8, push: 3.8, lunge: 3.8, row: 3.8, hinge: 3.8, press: 3.8, pull: 3.8, curl: 3.8, tri: 3.8, knee: 3.8, box: 5.0, climb: 5.0, jack: 7.5 };
+const MET_ID = { step_jack: 3.8, joelho_alto: 5.0, joelho_rapido: 5.0, corda: 7.5, salto_tesoura: 7.5, agacha_salto: 7.5, salto_agrupado: 7.5, avanco_salto: 7.5, flex_palmas: 7.5,
+  escalador_rapido: 7.5, prancha_polichinelo: 7.5, swing_kb: 5.0, marcha: 3.0 };
+const exMET = id => { const b = ALT_OF[id] || id; if (MET_ID[b] != null) return MET_ID[b]; const p = Object.keys(LADDERS).find(q => LADDERS[q].includes(b)); return p ? MET_PAT[p] : 2.3; };
+const exKcalMin = (st, id) => (exMET(id) - 1) * latestWeight(st) / 60;
+const workoutKcal = (st, items) => Math.round(items.reduce((a, it) => a + ((it.ex ? exMET(it.ex) : 2.3) - 1) * latestWeight(st) * it.sec / 3600, 0));
+const stepKcal = (st, steps) => Math.round(0.5 * latestWeight(st) * steps * (st.profile.h / 100) * (st.profile.sex === 'f' ? 0.413 : 0.415) / 1000);
 function stepsTarget(st, today) {
   const vals = Object.keys(st.days).sort().map(k => st.days[k].steps).filter(v => v > 0).slice(0, 5);
   const base = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 4000;
