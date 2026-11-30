@@ -385,7 +385,17 @@ function viewComida(st) {
   const meal = UI.meal || 'almoco', falta = Math.max(P.meals.almoco.falta, P.meals.jantar.falta);
   const tips = f.dif.filter(k => TIPS[k]).map(k => `<div class="stack"><h2>${TIPS[k][0]}</h2><ul class="prose" style="padding-left:20px;margin:0">${TIPS[k][1].map(x => `<li>${lacFix(x, f.lac)}</li>`).join('')}</ul></div>`);
   const prt = (n, kind, g) => `<div class="row"><span>${n}</span><span class="num">≈ ${fmtInt(per(kind, g))} g</span></div>`;
+  // placar: cada refeição marcada soma a proteína prevista dela; o total é o que as 4 refeições entregam (a meta do dia fica na linha abaixo)
+  const doneM = (st.days[todayKey()] || {}).meal || {}, ids = Object.keys(P.meals), mName = { cafe: 'Café da manhã', almoco: 'Almoço', lanche: 'Lanche das 16h', jantar: 'Jantar' };
+  const pTot = ids.reduce((a, m) => a + P.meals[m].prot, 0), pGot = ids.reduce((a, m) => a + (doneM[m] ? P.meals[m].prot : 0), 0), pNext = ids.find(m => !doneM[m]);
+  const pTxt = !pGot ? 'Marque cada refeição que fizer.' : pNext ? `Faltam ${pTot - pGot} g. Próxima: ${mName[pNext].toLowerCase()}.` : `Refeições do dia feitas. Meta do dia: ${t.pMin}–${t.pMax} g; o que faltar, complete com iogurte, leite ou ovo.`;
   return `
+  <section class="placar" role="group" aria-label="Proteína de hoje: ${pGot} de ${pTot} gramas">
+    <p class="muted small">Proteína de hoje</p>
+    <div class="pl-n"><span class="display gauge" style="--p:${pTot ? Math.round(pGot / pTot * 100) : 0}%" aria-hidden="true">${pGot}</span><span class="display of" aria-hidden="true">de ${pTot} g</span></div>
+    <p class="pl-t">${pTxt}</p>
+    <div>${ids.map(m => `<label class="check"><input type="checkbox" data-meal="${m}" ${doneM[m] ? 'checked' : ''}><span><b>${mName[m]}</b></span><span class="display g">${P.meals[m].prot} g</span></label>`).join('')}</div>
+  </section>
   <div class="stack"><p class="eyebrow">Comida</p><h1>Comer bem sem virar a rotina do avesso</h1>
   <p class="muted" style="max-width:68ch">${intro} <button class="linkish" data-act="cfg">Mudar em Configuração</button>.</p></div>
   <section class="stats">

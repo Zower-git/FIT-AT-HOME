@@ -150,6 +150,16 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .check input:checked{background:var(--accent);border-color:var(--accent)}
 .check input:checked::after{content:"";width:4px;height:8px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .check b{font-weight:650}
+.placar{display:flex;flex-direction:column;gap:6px}
+.pl-n{display:flex;align-items:flex-end;gap:10px;margin-top:-4px}
+/* número como medidor: --p = % da proteína prevista já feita; corte seco, sem degradê */
+.gauge{font-size:clamp(120px,42vw,168px);line-height:.9;display:inline-block;background:linear-gradient(to top,var(--accent) 0 var(--p),color-mix(in srgb,var(--fg) 50%,var(--bg)) var(--p) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.of{font-size:40px;color:var(--muted);padding-bottom:10px;white-space:nowrap;flex:none}
+.pl-t{font-size:17px;max-width:44ch}
+.placar .check{align-items:center;border-top:1px solid var(--line)}
+.placar .check input{margin:0}
+.check .g{margin-left:auto;font-size:24px}
+@media (forced-colors:active){.gauge{background:none;color:CanvasText}}
 .meter{height:10px;border-radius:999px;background:var(--sel);overflow:hidden}
 .meter > i{display:block;height:100%;background:var(--strong);border-radius:inherit;transition:width .4s var(--ease)}
 .meter.acc > i{background:var(--accent)}
@@ -370,7 +380,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 
 <script>
 // Versão mostrada no fim de Configuração; o build troca pelo número do package.json mais um código do conteúdo.
-const APP_VERSION = '0.9.0 beta (0c342ad)';
+const APP_VERSION = '0.9.0 beta (faf02da)';
 // ===== 2-data.js — movimentos, exercícios, treinos, fases, conteúdo =====
 // Poses: h = quadril [x,y]; t = ângulo do tronco (graus, 0 = direita, -90 = para cima);
 // a = alvo das mãos [perto, longe]; l = alvo dos tornozelos [perto, longe]; f = ângulo dos pés;
@@ -1886,7 +1896,17 @@ function viewComida(st) {
   const meal = UI.meal || 'almoco', falta = Math.max(P.meals.almoco.falta, P.meals.jantar.falta);
   const tips = f.dif.filter(k => TIPS[k]).map(k => `<div class="stack"><h2>${TIPS[k][0]}</h2><ul class="prose" style="padding-left:20px;margin:0">${TIPS[k][1].map(x => `<li>${lacFix(x, f.lac)}</li>`).join('')}</ul></div>`);
   const prt = (n, kind, g) => `<div class="row"><span>${n}</span><span class="num">≈ ${fmtInt(per(kind, g))} g</span></div>`;
+  // placar: cada refeição marcada soma a proteína prevista dela; o total é o que as 4 refeições entregam (a meta do dia fica na linha abaixo)
+  const doneM = (st.days[todayKey()] || {}).meal || {}, ids = Object.keys(P.meals), mName = { cafe: 'Café da manhã', almoco: 'Almoço', lanche: 'Lanche das 16h', jantar: 'Jantar' };
+  const pTot = ids.reduce((a, m) => a + P.meals[m].prot, 0), pGot = ids.reduce((a, m) => a + (doneM[m] ? P.meals[m].prot : 0), 0), pNext = ids.find(m => !doneM[m]);
+  const pTxt = !pGot ? 'Marque cada refeição que fizer.' : pNext ? `Faltam ${pTot - pGot} g. Próxima: ${mName[pNext].toLowerCase()}.` : `Refeições do dia feitas. Meta do dia: ${t.pMin}–${t.pMax} g; o que faltar, complete com iogurte, leite ou ovo.`;
   return `
+  <section class="placar" role="group" aria-label="Proteína de hoje: ${pGot} de ${pTot} gramas">
+    <p class="muted small">Proteína de hoje</p>
+    <div class="pl-n"><span class="display gauge" style="--p:${pTot ? Math.round(pGot / pTot * 100) : 0}%" aria-hidden="true">${pGot}</span><span class="display of" aria-hidden="true">de ${pTot} g</span></div>
+    <p class="pl-t">${pTxt}</p>
+    <div>${ids.map(m => `<label class="check"><input type="checkbox" data-meal="${m}" ${doneM[m] ? 'checked' : ''}><span><b>${mName[m]}</b></span><span class="display g">${P.meals[m].prot} g</span></label>`).join('')}</div>
+  </section>
   <div class="stack"><p class="eyebrow">Comida</p><h1>Comer bem sem virar a rotina do avesso</h1>
   <p class="muted" style="max-width:68ch">${intro} <button class="linkish" data-act="cfg">Mudar em Configuração</button>.</p></div>
   <section class="stats">
@@ -2453,6 +2473,11 @@ document.addEventListener('change', e => {
     const box = $(`[data-hab="${id}"]`); box && box.classList.add('pop');
     if (before < HABITS.length && habitScore(d) === HABITS.length) { burstAt(box, 30); sparks(0, 0, 36, true); toast('Todos os hábitos de hoje. Dia completo!'); }
     else burstAt(box, 12);
+    return;
+  }
+  if (t.dataset.meal) {
+    const d = dayObj(today); d.meal = d.meal || {}; d.meal[t.dataset.meal] = t.checked; commit();
+    const box = $(`[data-meal="${t.dataset.meal}"]`); if (box) { box.focus(); if (t.checked) { box.classList.add('pop'); burstAt(box, 12); } } // o render troca o DOM: devolve o foco à caixa
     return;
   }
   if (t.dataset.win) { st.wins[t.dataset.win] = t.checked; return commit({ render: false }); }

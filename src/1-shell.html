@@ -150,6 +150,16 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .check input:checked{background:var(--accent);border-color:var(--accent)}
 .check input:checked::after{content:"";width:4px;height:8px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .check b{font-weight:650}
+.placar{display:flex;flex-direction:column;gap:6px}
+.pl-n{display:flex;align-items:flex-end;gap:10px;margin-top:-4px}
+/* número como medidor: --p = % da proteína prevista já feita; corte seco, sem degradê */
+.gauge{font-size:clamp(120px,42vw,168px);line-height:.9;display:inline-block;background:linear-gradient(to top,var(--accent) 0 var(--p),color-mix(in srgb,var(--fg) 50%,var(--bg)) var(--p) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.of{font-size:40px;color:var(--muted);padding-bottom:10px;white-space:nowrap;flex:none}
+.pl-t{font-size:17px;max-width:44ch}
+.placar .check{align-items:center;border-top:1px solid var(--line)}
+.placar .check input{margin:0}
+.check .g{margin-left:auto;font-size:24px}
+@media (forced-colors:active){.gauge{background:none;color:CanvasText}}
 .meter{height:10px;border-radius:999px;background:var(--sel);overflow:hidden}
 .meter > i{display:block;height:100%;background:var(--strong);border-radius:inherit;transition:width .4s var(--ease)}
 .meter.acc > i{background:var(--accent)}

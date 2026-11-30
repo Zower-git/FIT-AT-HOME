@@ -360,6 +360,11 @@ document.addEventListener('change', e => {
     else burstAt(box, 12);
     return;
   }
+  if (t.dataset.meal) {
+    const d = dayObj(today); d.meal = d.meal || {}; d.meal[t.dataset.meal] = t.checked; commit();
+    const box = $(`[data-meal="${t.dataset.meal}"]`); if (box) { box.focus(); if (t.checked) { box.classList.add('pop'); burstAt(box, 12); } } // o render troca o DOM: devolve o foco à caixa
+    return;
+  }
   if (t.dataset.win) { st.wins[t.dataset.win] = t.checked; return commit({ render: false }); }
   if (t.id === 'in-why') { st.why = t.value.trim().slice(0, 240); return commit({ render: false }); }
   if (t.id === 'in-frames') { UI.frames = t.checked; return render(); }
