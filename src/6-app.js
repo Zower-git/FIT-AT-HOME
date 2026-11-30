@@ -379,7 +379,6 @@ document.addEventListener('change', e => {
   }
   if (t.dataset.rest) {
     const d = dayObj(today); d.rest = d.rest || {}; d.rest[t.dataset.rest] = t.checked;
-    if (t.dataset.rest === 'walk') d.walk = Math.max(0, (d.walk || 0) + (t.checked ? 20 : -20)); // a caminhada de descanso entra nos minutos da semana
     evalBadges(st, today); commit();
     const box = $(`[data-rest="${t.dataset.rest}"]`); if (box) { box.focus(); if (t.checked) { box.classList.add('pop'); burstAt(box, 12); } }
     return;

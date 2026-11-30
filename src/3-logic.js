@@ -39,6 +39,9 @@ function normalize(s) {
   s.sessions = Array.isArray(s.sessions) ? s.sessions : [];
   s.weights = Array.isArray(s.weights) ? s.weights : [];
   s.days = s.days || {};
+  // 30/11/2026: a caixa "Caminhada" do descanso deixou de somar 20 no campo digitado (d.walk); os 20 min entram direto na conta da semana.
+  // Uma vez só: tira os 20 que a caixa já tinha somado, para o total da semana não dobrar.
+  if (!s.walkFix) { for (const d of Object.values(s.days)) if (d && d.rest && d.rest.walk) d.walk = Math.max(0, (d.walk || 0) - 20); s.walkFix = 1; }
   s.excused = Array.isArray(s.excused) ? s.excused : [];
   s.badges = s.badges || {};
   s.wins = s.wins || {};
@@ -298,7 +301,7 @@ function weekMinutes(st, ws) {
   let m = 0;
   for (let i = 0; i < 7; i++) {
     const k = addDays(ws, i), d = st.days[k] || {};
-    m += sessionsOn(st, k).reduce((a, s) => a + (s.min || 0), 0) + (d.walk || 0) + 2 * (d.breaks || 0);
+    m += sessionsOn(st, k).reduce((a, s) => a + (s.min || 0), 0) + (d.walk || 0) + (d.rest && d.rest.walk ? 20 : 0) + 2 * (d.breaks || 0);
   }
   return Math.round(m);
 }

@@ -135,6 +135,14 @@ for (const [exp, ph, w0] of [['parado', 1, 100], ['parou', 2, 100], ['ativo', 3,
   assert(evalBadges(n, '2026-11-30').includes('ph2'), 'estado antigo continua ganhando a fase 2'); }
 { const st = applyStart(fresh(), 'ativo', false); completeSession(st, { w: 'A', min: 13, r: 'ok', ex: {} }, '2026-11-30');
   assert.strictEqual(applyGap(st, '2026-12-30').type, 'reset'); assert.strictEqual(st.profile.ph0, 1, 'depois do recomeço as fases voltam a dar conquista'); }
+// 15b) caixa "Caminhada" do descanso: 20 min na semana sem mexer na caminhada digitada; estado antigo migra uma vez
+{ const st = fresh(), k = st.profile.start, ws = weekStart(k);
+  st.days[k] = { walk: 30, rest: { walk: true } };
+  assert.strictEqual(weekMinutes(st, ws), 50, 'digitado 30 + caixa 20');
+  st.days[k].rest.walk = false; assert.strictEqual(st.days[k].walk, 30, 'desmarcar não apaga o digitado'); assert.strictEqual(weekMinutes(st, ws), 30);
+  const old = JSON.parse(JSON.stringify(st)); delete old.walkFix; old.days[k] = { walk: 20, rest: { walk: true } }; // antes: a caixa somava 20 em walk
+  const n = normalize(old); assert.strictEqual(n.days[k].walk, 0); assert.strictEqual(weekMinutes(n, ws), 20, 'total igual ao de antes');
+  assert.strictEqual(normalize(n).days[k].walk, 0, 'migração roda uma vez só'); }
 // 16) D07: cadastro de alimentação e porções em gramas
 { const st = fresh(); assert.deepStrictEqual(st.profile.food, FOOD_PADRAO, 'estado sem resposta = rotina padrão');
   st.profile.food.dif.push('noite'); assert.deepStrictEqual(FOOD_PADRAO.dif, ['doce', 'fds'], 'padrão foi alterado por referência');
