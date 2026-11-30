@@ -371,7 +371,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 
 <script>
 // Versão mostrada no fim de Configuração; o build troca pelo número do package.json mais um código do conteúdo.
-const APP_VERSION = '0.9.0 beta (a7907b2)';
+const APP_VERSION = '0.9.0 beta (331b6e9)';
 // ===== 2-data.js — movimentos, exercícios, treinos, fases, conteúdo =====
 // Poses: h = quadril [x,y]; t = ângulo do tronco (graus, 0 = direita, -90 = para cima);
 // a = alvo das mãos [perto, longe]; l = alvo dos tornozelos [perto, longe]; f = ângulo dos pés;
@@ -924,6 +924,17 @@ const HABITS = [
   ['sono', 'Dormir 7 horas ou mais', 'Sono curto aumenta a fome no dia seguinte'],
 ];
 
+// O que escorregou no dia (marcado por quem usa). [id, frase completa, forma curta]
+const BAD = [
+  ['doce', 'Doce ou sobremesa fora do plano', 'doce'],
+  ['frit', 'Fast food, fritura ou pizza', 'fast food ou fritura'],
+  ['alcool', 'Bebida alcoólica', 'álcool'],
+  ['refri', 'Refrigerante ou suco de caixinha', 'refrigerante'],
+  ['porcao', 'Repeti o prato', 'repeti o prato'],
+  ['mal', 'Comi até passar mal', 'passar mal'],
+  ['pulou', 'Pulei uma refeição', 'refeição pulada'],
+];
+
 // D07 (27/11/2026): cadastro de alimentação e porções em gramas pela meta de cada pessoa.
 // Por 100 g: [kcal, proteína g]. Tabela TACO 4ª ed. (NEPA/Unicamp 2011), lida em cfn.org.br.
 const TACO = { frango: [159, 32.0], patinho: [219, 35.9], ovo: [146, 13.3], atum: [166, 26.2], arroz: [128, 2.5], feijao: [76, 4.8],
@@ -1197,6 +1208,27 @@ function milestones(p) {
     { id: 'bmi25', kg: r(24.99 * h2), n: 'IMC 25 (meta de longo prazo)' },
   ].sort((a, b) => b.kg - a.kg);
 }
+// Depois de um escorregão (BAD) nos últimos 3 dias: o que fazer hoje. Orientação geral, não é plano de nutricionista.
+// Fontes lidas em 30/11/2026: NHS "12 tips to help you lose weight" (não pular refeição; trocar bebida doce por água),
+// OMS fact sheet "Alcohol" (nenhum consumo é livre de risco), Cleveland Clinic "Weight fluctuations" (oscilação de poucos quilos
+// de um dia para o outro é comum, em geral por água), CDC "Adult activity" (qualquer atividade é melhor que nenhuma),
+// Beat (treinar para compensar comida é sinal de alerta). Os limites de 60% dos passos e de 3 dias em 7 são escolha minha, sem fonte.
+function recovery(st, today) {
+  const last = [1, 2, 3].map(i => addDays(today, -i)).filter(k => k >= st.profile.start);
+  const slip = last.filter(k => badList(st.days[k]).length).reverse();
+  if (!slip.length) return null;
+  const what = new Set(); slip.forEach(k => badList(st.days[k]).forEach(x => what.add(x)));
+  const stepT = stepsTarget(st, today), still = last.some(k => (st.days[k] || {}).steps > 0 && st.days[k].steps < stepT * 0.6);
+  const loops = [0, 1, 2, 3, 4, 5, 6].filter(i => ((st.days[addDays(today, -i)] || {}).bad || {}).mal).length >= 3;
+  const tips = ['Refeições de hoje no tamanho normal, sem pular nenhuma: pular dá mais fome depois.'];
+  if (what.has('álcool')) tips.push('Hoje, água no lugar do álcool.');
+  if (what.has('refrigerante')) tips.push('Hoje, água, água com gás ou refrigerante zero.');
+  if (what.has('doce') || what.has('fast food ou fritura') || what.has('repeti o prato') || what.has('passar mal')) tips.push('Prato de hoje: metade salada ou legumes, mais a proteína da sua porção (aba Comida).');
+  tips.push('Treino do plano, o de sempre. Qualquer movimento conta.');
+  if (slip.length >= 2) tips.push('A balança oscila alguns quilos de um dia para o outro, em geral por água.');
+  if (still) tips.push('Os últimos dias foram parados. Some uma caminhada de 10 minutos depois do almoço.');
+  return { days: slip, tips: tips.slice(0, 5), alert: loops ? 'Se comer até passar mal virou rotina, ou você sente culpa e perde o controle, converse com um nutricionista ou médico. O app não substitui isso.' : null };
+}
 function stepsTarget(st, today) {
   const vals = Object.keys(st.days).sort().map(k => st.days[k].steps).filter(v => v > 0).slice(0, 5);
   const base = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 4000;
@@ -1211,6 +1243,7 @@ function weekMinutes(st, ws) {
   }
   return Math.round(m);
 }
+const badList = d => d && d.bad ? BAD.filter(b => d.bad[b[0]]).map(b => b[2]) : [];
 const habitScore = d => d && d.hab ? HABITS.filter(h => d.hab[h[0]]).length : 0;
 
 // ---- progresso por período (Jornada) ----
@@ -1543,6 +1576,9 @@ function foodFields(pre, f) {
         ${FOOD_Q.dif.map(([v, n]) => `<label class="check"><input type="checkbox" name="${pre}-dif" data-v="${v}"${f.dif && f.dif.includes(v) ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div>
     </fieldset>`;
 }
+// Marcação de um dia (Hoje e janela do dia na Agenda): data-sday = dia, data-skind = hab | bad
+const badRow = ([id, n], k, d) => `<label class="check"><input type="checkbox" data-sday="${k}" data-skind="bad" data-sid="${id}" ${d.bad && d.bad[id] ? 'checked' : ''}><span><b>${n}</b></span></label>`;
+const habRowDay = ([id, n], k, d) => `<label class="check"><input type="checkbox" data-sday="${k}" data-skind="hab" data-sid="${id}" ${d.hab && d.hab[id] ? 'checked' : ''}><span><b>${n}</b></span></label>`;
 function viewSetup() {
   return `<div class="stack-lg" style="max-width:560px">
     <div class="stack"><p class="eyebrow">Começar</p><h1>Seu plano de 15 minutos</h1>
@@ -1576,6 +1612,7 @@ function viewHoje(st) {
   const notes = suggestions(st, today).map(s => `<p class="small${s.hi ? '' : ' muted'}">${esc(s.t)}</p>${s.act ? `<div><button class="btn" data-act="sug:${s.id}">${esc(s.act)}</button></div>` : ''}`).join('');
   const habDay = HABITS[Math.floor(parseKey(today).getTime() / 864e5) % HABITS.length]; // hábito do dia: gira um por dia
   const habRow = ([id, n, d]) => `<label class="check"><input type="checkbox" data-hab="${id}" ${day.hab && day.hab[id] ? 'checked' : ''}><span><b>${n}</b><br><span class="muted small">${d}</span></span></label>`;
+  const rec = recovery(st, today);
   const startTxt = `Fazer ${W.n} · ${Math.round(sess.total / 60)} min`;
   const weekDays = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = addDays(ws, i), s = dayState(st, k, today);
     return `<button class="day ${s === 'done' ? 'done' : s === 'miss' ? 'miss' : s === 'plan' || s === 'ok' ? 'plan' : ''}${k === today ? ' today' : ''}" data-act="day:${k}" aria-label="${longDate(k)}"><span>${DOW[i]}</span><b>${parseKey(k).getDate()}</b></button>`; }).join('');
@@ -1587,6 +1624,11 @@ function viewHoje(st) {
     <h1 class="hello"><span class="t2">${title}</span></h1>
   </div>
   ${sat || med ? `<div class="stack">${med}${sat}</div>` : ''}
+  ${rec ? `<section class="stack" style="gap:8px" aria-labelledby="h-rec"><h2 id="h-rec">Para hoje</h2>
+    <ul class="prose" style="padding-left:20px;margin:0">${rec.tips.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${rec.tips.length > 2 ? `<details class="more"><summary><h2>Mais orientações</h2></summary><ul class="prose" style="padding-left:20px;margin:12px 0 0">${rec.tips.slice(2).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+    ${rec.alert ? `<div class="note hi"><p>${esc(rec.alert)}</p></div>` : ''}
+    <p class="muted small">Orientação geral, não substitui nutricionista.</p></section>` : ''}
   ${!planned && !doneToday ? `<section class="stack" style="gap:0"><h2 style="padding-bottom:4px">Descanso ativo</h2>
     <p class="muted small" style="padding-bottom:6px">Hoje o corpo recupera. Mexer leve ajuda; não precisa suar.</p>
     <label class="check"><input type="checkbox" data-rest="walk" ${day.rest && day.rest.walk ? 'checked' : ''}><span><b>Caminhada ao ar livre</b><br><span class="muted small">20 a 30 minutos, em ritmo de conversa. Conta 20 min nos seus minutos da semana.</span></span></label>
@@ -1631,6 +1673,9 @@ function viewHoje(st) {
     <div class="stack" style="gap:0">
       <div class="row" style="border:0;padding-block:0 8px"><h2>Hábitos de hoje</h2><span class="pill num">${habitScore(day)}/${HABITS.length}</span></div>
       ${HABITS.filter(h => h !== habDay).map(habRow).join('')}
+      <h2 style="padding:20px 0 4px">Fora do plano hoje</h2>
+      <p class="muted small" style="padding-bottom:4px">O app usa isso para ajustar os próximos dias.</p>
+      ${BAD.map(b => badRow(b, today, day)).join('')}
     </div>
   </section>
   </div></details>
@@ -1671,6 +1716,10 @@ function viewAgenda(st) {
     <div class="cal">${DOW.map(d => `<span class="h">${d}</span>`).join('')}${cells.join('')}</div>
     <div class="legend"><span><i style="background:var(--accent)"></i>feito</span><span><i style="box-shadow:inset 0 0 0 2px var(--bad)"></i>faltou</span><span><i style="box-shadow:inset 0 0 0 2px var(--line)"></i>planejado</span><span><i style="box-shadow:inset 0 0 0 2px var(--muted)"></i>falta justificada</span><span>pontinhos = hábitos</span></div>
   </section>
+  <section class="stack"><h2>Últimos 7 dias</h2>
+    <div>${[0, 1, 2, 3, 4, 5, 6].map(i => addDays(today, -i)).filter(k => k >= st.profile.start).map(k => { const d = st.days[k] || {}, bad = badList(d);
+      return `<div class="row"><span>${esc(longDate(k))}<span class="sub muted small">${d.steps ? fmtInt(d.steps) + ' passos' : 'sem passos'} · ${habitScore(d)}/${HABITS.length} hábitos${bad.length ? ' · ' + bad.length + ' fora do plano' : ''}</span></span><button class="btn ghost" data-act="day:${k}" aria-label="Editar ${esc(longDate(k))}">Editar</button></div>`; }).join('') || '<p class="muted">Os dias aparecem aqui a partir do início da virada.</p>'}</div>
+  </section>
   <section class="stack"><h2>Treinos do mês</h2>
     ${inMonth.length ? `<div>${inMonth.map(s => `<div class="row"><span>${esc(longDate(s.d))}<span class="sub muted small">${WORKOUTS[s.w] ? WORKOUTS[s.w].n : 'Treino'}${s.short ? ' (7 min)' : ''} · ${s.min} min${s.r ? ' · ' + ratingName[s.r] : ''}${s.manual ? ' · marcado à mão' : ''}</span></span></div>`).join('')}</div>` : '<p class="muted">Nenhum treino neste mês ainda. O primeiro é o mais importante.</p>'}
   </section>`;
@@ -1683,8 +1732,9 @@ function sheetDay(st, k) {
     ${ss.map((x, i) => `<div class="row"><span>${WORKOUTS[x.w] ? WORKOUTS[x.w].n : 'Treino'} · ${x.min} min${x.r ? ' · ' + ratingName[x.r] : ''}${x.mood ? ' · ' + moodName[x.mood] : ''}</span><button class="btn" data-act="unmark:${k}:${i}">Desmarcar</button></div>`).join('')}
     ${!future && !ss.length ? `<div class="stack"><h3>Marcar treino feito</h3><div class="wrap">${rotationOf(st).map(w => `<button class="chip" data-act="mark:${k}:${w}">${WORKOUTS[w].n}</button>`).join('')}<button class="chip" data-act="mark:${k}:X">Outro (caminhada longa, esporte)</button></div></div>` : ''}
     ${planned && !ss.length ? `<button class="btn" data-act="exc:${k}">${st.excused.includes(k) ? 'Tirar justificativa' : 'Justificar falta (doença, viagem)'}</button>` : ''}
-    <div class="row"><span class="muted small">Passos</span><b class="num">${d.steps ? fmtInt(d.steps) : '—'}</b></div>
-    <div class="row"><span class="muted small">Hábitos</span><b class="num">${habitScore(d)}/${HABITS.length}</b></div>
+    ${future ? '' : `<label class="field">Passos <span class="muted" style="font-weight:500">meta: ${fmtInt(stepsTarget(st, k))}</span><input id="sh-steps" data-sday="${k}" type="number" inputmode="numeric" min="0" max="80000" placeholder="veja no celular" value="${d.steps || ''}"></label>
+    <div class="stack" style="gap:0"><h3 style="padding-bottom:4px">Hábitos</h3>${HABITS.map(h => habRowDay(h, k, d)).join('')}</div>
+    <div class="stack" style="gap:0"><h3 style="padding-bottom:4px">Fora do plano</h3>${BAD.map(b => badRow(b, k, d)).join('')}</div>`}
     <button class="btn" data-close>Fechar</button>`;
 }
 
@@ -2448,6 +2498,12 @@ document.addEventListener('change', e => {
     if (before < HABITS.length && habitScore(d) === HABITS.length) { burstAt(box, 30); sparks(0, 0, 36, true); toast('Todos os hábitos de hoje. Dia completo!'); }
     else burstAt(box, 12);
     return;
+  }
+  if (t.dataset.sday) { // dia escolhido (hoje ou um dia da Agenda)
+    const k = t.dataset.sday, d = dayObj(k);
+    if (t.id === 'sh-steps') d.steps = Math.round(num(t.value));
+    else { const o = d[t.dataset.skind] = d[t.dataset.skind] || {}; o[t.dataset.sid] = t.checked; }
+    evalBadges(st, today); return commit();
   }
   if (t.dataset.rest) {
     const d = dayObj(today); d.rest = d.rest || {}; d.rest[t.dataset.rest] = t.checked;

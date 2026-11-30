@@ -166,5 +166,17 @@ for (const food of [{ cafe: 'pula', dieta: 'tudo' }, { cafe: 'casa', dieta: 'tud
   assert.strictEqual(mes.find(b => b.kg !== null).kg, 98);
   const ano = progressBars(st, 'ano', 0, '2026-11-27'); assert.strictEqual(ano.length, 12); assert.strictEqual(ano[11].n, 2); assert.strictEqual(ano[10].n, 1); assert.strictEqual(ano[0].a, '2025-12-01');
   const s6 = progressBars(st, 'sem6', -1, '2026-11-27'); assert.strictEqual(s6[5].a, '2026-05-01'); assert.strictEqual(s6[0].a, '2025-12-01'); }
+// depois de um escorregão: o que fazer hoje (recovery)
+{ const st = fresh(); st.profile.start = '2026-11-20'; const hoje = '2026-11-30';
+  assert.strictEqual(recovery(st, hoje), null, 'sem escorregão, sem orientação');
+  st.days['2026-11-29'] = { bad: { doce: true, alcool: true } };
+  let r = recovery(st, hoje); assert.deepStrictEqual(r.days, ['2026-11-29']); assert(/sem pular nenhuma/.test(r.tips[0]) && r.tips.some(t => /no lugar do álcool/.test(t)) && r.tips.length <= 5);
+  assert(!r.tips.some(t => /balança/.test(t)), 'um dia só não puxa a conversa da balança');
+  st.days['2026-11-28'] = { bad: { porcao: true }, steps: 1000 }; r = recovery(st, hoje);
+  assert.deepStrictEqual(r.days, ['2026-11-28', '2026-11-29']); assert(r.tips.length <= 5);
+  assert.strictEqual(recovery(st, hoje).alert, null, 'repetir o prato não dispara alerta');
+  st.days['2026-11-28'].bad.mal = true; st.days['2026-11-27'] = { bad: { mal: true } }; st.days['2026-11-26'] = { bad: { mal: true } }; r = recovery(st, hoje);
+  assert(/nutricionista/.test(r.alert), 'passar mal em 3 dias da semana manda procurar nutricionista');
+  assert.strictEqual(recovery(st, '2026-12-10'), null, 'passou de 3 dias: sem orientação'); }
 console.log('ok: todas as regras passaram');
 `);

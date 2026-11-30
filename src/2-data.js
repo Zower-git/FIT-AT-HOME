@@ -552,6 +552,17 @@ const HABITS = [
   ['sono', 'Dormir 7 horas ou mais', 'Sono curto aumenta a fome no dia seguinte'],
 ];
 
+// O que escorregou no dia (marcado por quem usa). [id, frase completa, forma curta]
+const BAD = [
+  ['doce', 'Doce ou sobremesa fora do plano', 'doce'],
+  ['frit', 'Fast food, fritura ou pizza', 'fast food ou fritura'],
+  ['alcool', 'Bebida alcoólica', 'álcool'],
+  ['refri', 'Refrigerante ou suco de caixinha', 'refrigerante'],
+  ['porcao', 'Repeti o prato', 'repeti o prato'],
+  ['mal', 'Comi até passar mal', 'passar mal'],
+  ['pulou', 'Pulei uma refeição', 'refeição pulada'],
+];
+
 // D07 (27/11/2026): cadastro de alimentação e porções em gramas pela meta de cada pessoa.
 // Por 100 g: [kcal, proteína g]. Tabela TACO 4ª ed. (NEPA/Unicamp 2011), lida em cfn.org.br.
 const TACO = { frango: [159, 32.0], patinho: [219, 35.9], ovo: [146, 13.3], atum: [166, 26.2], arroz: [128, 2.5], feijao: [76, 4.8],

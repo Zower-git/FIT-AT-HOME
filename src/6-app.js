@@ -360,6 +360,12 @@ document.addEventListener('change', e => {
     else burstAt(box, 12);
     return;
   }
+  if (t.dataset.sday) { // dia escolhido (hoje ou um dia da Agenda)
+    const k = t.dataset.sday, d = dayObj(k);
+    if (t.id === 'sh-steps') d.steps = Math.round(num(t.value));
+    else { const o = d[t.dataset.skind] = d[t.dataset.skind] || {}; o[t.dataset.sid] = t.checked; }
+    evalBadges(st, today); return commit();
+  }
   if (t.dataset.rest) {
     const d = dayObj(today); d.rest = d.rest || {}; d.rest[t.dataset.rest] = t.checked;
     if (t.dataset.rest === 'walk') d.walk = Math.max(0, (d.walk || 0) + (t.checked ? 20 : -20)); // a caminhada de descanso entra nos minutos da semana

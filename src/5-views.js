@@ -41,6 +41,9 @@ function foodFields(pre, f) {
         ${FOOD_Q.dif.map(([v, n]) => `<label class="check"><input type="checkbox" name="${pre}-dif" data-v="${v}"${f.dif && f.dif.includes(v) ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div>
     </fieldset>`;
 }
+// Marcação de um dia (Hoje e janela do dia na Agenda): data-sday = dia, data-skind = hab | bad
+const badRow = ([id, n], k, d) => `<label class="check"><input type="checkbox" data-sday="${k}" data-skind="bad" data-sid="${id}" ${d.bad && d.bad[id] ? 'checked' : ''}><span><b>${n}</b></span></label>`;
+const habRowDay = ([id, n], k, d) => `<label class="check"><input type="checkbox" data-sday="${k}" data-skind="hab" data-sid="${id}" ${d.hab && d.hab[id] ? 'checked' : ''}><span><b>${n}</b></span></label>`;
 function viewSetup() {
   return `<div class="stack-lg" style="max-width:560px">
     <div class="stack"><p class="eyebrow">Começar</p><h1>Seu plano de 15 minutos</h1>
@@ -74,6 +77,7 @@ function viewHoje(st) {
   const notes = suggestions(st, today).map(s => `<p class="small${s.hi ? '' : ' muted'}">${esc(s.t)}</p>${s.act ? `<div><button class="btn" data-act="sug:${s.id}">${esc(s.act)}</button></div>` : ''}`).join('');
   const habDay = HABITS[Math.floor(parseKey(today).getTime() / 864e5) % HABITS.length]; // hábito do dia: gira um por dia
   const habRow = ([id, n, d]) => `<label class="check"><input type="checkbox" data-hab="${id}" ${day.hab && day.hab[id] ? 'checked' : ''}><span><b>${n}</b><br><span class="muted small">${d}</span></span></label>`;
+  const rec = recovery(st, today);
   const startTxt = `Fazer ${W.n} · ${Math.round(sess.total / 60)} min`;
   const weekDays = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = addDays(ws, i), s = dayState(st, k, today);
     return `<button class="day ${s === 'done' ? 'done' : s === 'miss' ? 'miss' : s === 'plan' || s === 'ok' ? 'plan' : ''}${k === today ? ' today' : ''}" data-act="day:${k}" aria-label="${longDate(k)}"><span>${DOW[i]}</span><b>${parseKey(k).getDate()}</b></button>`; }).join('');
@@ -85,6 +89,11 @@ function viewHoje(st) {
     <h1 class="hello"><span class="t2">${title}</span></h1>
   </div>
   ${sat || med ? `<div class="stack">${med}${sat}</div>` : ''}
+  ${rec ? `<section class="stack" style="gap:8px" aria-labelledby="h-rec"><h2 id="h-rec">Para hoje</h2>
+    <ul class="prose" style="padding-left:20px;margin:0">${rec.tips.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${rec.tips.length > 2 ? `<details class="more"><summary><h2>Mais orientações</h2></summary><ul class="prose" style="padding-left:20px;margin:12px 0 0">${rec.tips.slice(2).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+    ${rec.alert ? `<div class="note hi"><p>${esc(rec.alert)}</p></div>` : ''}
+    <p class="muted small">Orientação geral, não substitui nutricionista.</p></section>` : ''}
   ${!planned && !doneToday ? `<section class="stack" style="gap:0"><h2 style="padding-bottom:4px">Descanso ativo</h2>
     <p class="muted small" style="padding-bottom:6px">Hoje o corpo recupera. Mexer leve ajuda; não precisa suar.</p>
     <label class="check"><input type="checkbox" data-rest="walk" ${day.rest && day.rest.walk ? 'checked' : ''}><span><b>Caminhada ao ar livre</b><br><span class="muted small">20 a 30 minutos, em ritmo de conversa. Conta 20 min nos seus minutos da semana.</span></span></label>
@@ -129,6 +138,9 @@ function viewHoje(st) {
     <div class="stack" style="gap:0">
       <div class="row" style="border:0;padding-block:0 8px"><h2>Hábitos de hoje</h2><span class="pill num">${habitScore(day)}/${HABITS.length}</span></div>
       ${HABITS.filter(h => h !== habDay).map(habRow).join('')}
+      <h2 style="padding:20px 0 4px">Fora do plano hoje</h2>
+      <p class="muted small" style="padding-bottom:4px">O app usa isso para ajustar os próximos dias.</p>
+      ${BAD.map(b => badRow(b, today, day)).join('')}
     </div>
   </section>
   </div></details>
@@ -169,6 +181,10 @@ function viewAgenda(st) {
     <div class="cal">${DOW.map(d => `<span class="h">${d}</span>`).join('')}${cells.join('')}</div>
     <div class="legend"><span><i style="background:var(--accent)"></i>feito</span><span><i style="box-shadow:inset 0 0 0 2px var(--bad)"></i>faltou</span><span><i style="box-shadow:inset 0 0 0 2px var(--line)"></i>planejado</span><span><i style="box-shadow:inset 0 0 0 2px var(--muted)"></i>falta justificada</span><span>pontinhos = hábitos</span></div>
   </section>
+  <section class="stack"><h2>Últimos 7 dias</h2>
+    <div>${[0, 1, 2, 3, 4, 5, 6].map(i => addDays(today, -i)).filter(k => k >= st.profile.start).map(k => { const d = st.days[k] || {}, bad = badList(d);
+      return `<div class="row"><span>${esc(longDate(k))}<span class="sub muted small">${d.steps ? fmtInt(d.steps) + ' passos' : 'sem passos'} · ${habitScore(d)}/${HABITS.length} hábitos${bad.length ? ' · ' + bad.length + ' fora do plano' : ''}</span></span><button class="btn ghost" data-act="day:${k}" aria-label="Editar ${esc(longDate(k))}">Editar</button></div>`; }).join('') || '<p class="muted">Os dias aparecem aqui a partir do início da virada.</p>'}</div>
+  </section>
   <section class="stack"><h2>Treinos do mês</h2>
     ${inMonth.length ? `<div>${inMonth.map(s => `<div class="row"><span>${esc(longDate(s.d))}<span class="sub muted small">${WORKOUTS[s.w] ? WORKOUTS[s.w].n : 'Treino'}${s.short ? ' (7 min)' : ''} · ${s.min} min${s.r ? ' · ' + ratingName[s.r] : ''}${s.manual ? ' · marcado à mão' : ''}</span></span></div>`).join('')}</div>` : '<p class="muted">Nenhum treino neste mês ainda. O primeiro é o mais importante.</p>'}
   </section>`;
@@ -181,8 +197,9 @@ function sheetDay(st, k) {
     ${ss.map((x, i) => `<div class="row"><span>${WORKOUTS[x.w] ? WORKOUTS[x.w].n : 'Treino'} · ${x.min} min${x.r ? ' · ' + ratingName[x.r] : ''}${x.mood ? ' · ' + moodName[x.mood] : ''}</span><button class="btn" data-act="unmark:${k}:${i}">Desmarcar</button></div>`).join('')}
     ${!future && !ss.length ? `<div class="stack"><h3>Marcar treino feito</h3><div class="wrap">${rotationOf(st).map(w => `<button class="chip" data-act="mark:${k}:${w}">${WORKOUTS[w].n}</button>`).join('')}<button class="chip" data-act="mark:${k}:X">Outro (caminhada longa, esporte)</button></div></div>` : ''}
     ${planned && !ss.length ? `<button class="btn" data-act="exc:${k}">${st.excused.includes(k) ? 'Tirar justificativa' : 'Justificar falta (doença, viagem)'}</button>` : ''}
-    <div class="row"><span class="muted small">Passos</span><b class="num">${d.steps ? fmtInt(d.steps) : '—'}</b></div>
-    <div class="row"><span class="muted small">Hábitos</span><b class="num">${habitScore(d)}/${HABITS.length}</b></div>
+    ${future ? '' : `<label class="field">Passos <span class="muted" style="font-weight:500">meta: ${fmtInt(stepsTarget(st, k))}</span><input id="sh-steps" data-sday="${k}" type="number" inputmode="numeric" min="0" max="80000" placeholder="veja no celular" value="${d.steps || ''}"></label>
+    <div class="stack" style="gap:0"><h3 style="padding-bottom:4px">Hábitos</h3>${HABITS.map(h => habRowDay(h, k, d)).join('')}</div>
+    <div class="stack" style="gap:0"><h3 style="padding-bottom:4px">Fora do plano</h3>${BAD.map(b => badRow(b, k, d)).join('')}</div>`}
     <button class="btn" data-close>Fechar</button>`;
 }
 

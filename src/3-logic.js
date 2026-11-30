@@ -253,6 +253,27 @@ function milestones(p) {
     { id: 'bmi25', kg: r(24.99 * h2), n: 'IMC 25 (meta de longo prazo)' },
   ].sort((a, b) => b.kg - a.kg);
 }
+// Depois de um escorregão (BAD) nos últimos 3 dias: o que fazer hoje. Orientação geral, não é plano de nutricionista.
+// Fontes lidas em 30/11/2026: NHS "12 tips to help you lose weight" (não pular refeição; trocar bebida doce por água),
+// OMS fact sheet "Alcohol" (nenhum consumo é livre de risco), Cleveland Clinic "Weight fluctuations" (oscilação de poucos quilos
+// de um dia para o outro é comum, em geral por água), CDC "Adult activity" (qualquer atividade é melhor que nenhuma),
+// Beat (treinar para compensar comida é sinal de alerta). Os limites de 60% dos passos e de 3 dias em 7 são escolha minha, sem fonte.
+function recovery(st, today) {
+  const last = [1, 2, 3].map(i => addDays(today, -i)).filter(k => k >= st.profile.start);
+  const slip = last.filter(k => badList(st.days[k]).length).reverse();
+  if (!slip.length) return null;
+  const what = new Set(); slip.forEach(k => badList(st.days[k]).forEach(x => what.add(x)));
+  const stepT = stepsTarget(st, today), still = last.some(k => (st.days[k] || {}).steps > 0 && st.days[k].steps < stepT * 0.6);
+  const loops = [0, 1, 2, 3, 4, 5, 6].filter(i => ((st.days[addDays(today, -i)] || {}).bad || {}).mal).length >= 3;
+  const tips = ['Refeições de hoje no tamanho normal, sem pular nenhuma: pular dá mais fome depois.'];
+  if (what.has('álcool')) tips.push('Hoje, água no lugar do álcool.');
+  if (what.has('refrigerante')) tips.push('Hoje, água, água com gás ou refrigerante zero.');
+  if (what.has('doce') || what.has('fast food ou fritura') || what.has('repeti o prato') || what.has('passar mal')) tips.push('Prato de hoje: metade salada ou legumes, mais a proteína da sua porção (aba Comida).');
+  tips.push('Treino do plano, o de sempre. Qualquer movimento conta.');
+  if (slip.length >= 2) tips.push('A balança oscila alguns quilos de um dia para o outro, em geral por água.');
+  if (still) tips.push('Os últimos dias foram parados. Some uma caminhada de 10 minutos depois do almoço.');
+  return { days: slip, tips: tips.slice(0, 5), alert: loops ? 'Se comer até passar mal virou rotina, ou você sente culpa e perde o controle, converse com um nutricionista ou médico. O app não substitui isso.' : null };
+}
 function stepsTarget(st, today) {
   const vals = Object.keys(st.days).sort().map(k => st.days[k].steps).filter(v => v > 0).slice(0, 5);
   const base = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 4000;
@@ -267,6 +288,7 @@ function weekMinutes(st, ws) {
   }
   return Math.round(m);
 }
+const badList = d => d && d.bad ? BAD.filter(b => d.bad[b[0]]).map(b => b[2]) : [];
 const habitScore = d => d && d.hab ? HABITS.filter(h => d.hab[h[0]]).length : 0;
 
 // ---- progresso por período (Jornada) ----
