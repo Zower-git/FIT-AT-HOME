@@ -481,7 +481,7 @@ function viewSaber(st) {
   const frames = `<label class="check" style="border:0"><input type="checkbox" id="in-frames" ${UI.frames ? 'checked' : ''}><span>Mostrar as posições paradas de cada movimento</span></label>`;
   const card = id => { const e = LIB[id], ok = allowed(st, id), rung = ALT_OF[id] || id, pat = Object.keys(LADDERS).find(p => LADDERS[p].includes(rung)), isCur = ok && pat && allowed(st, rung) && exFor(st, pat) === rung;
     return `<div class="libitem"><div class="libfig" data-fig="${id}"></div>
-      <div class="wrap" style="align-items:center"><h3>${esc(e.n)}</h3>${isCur ? '<span class="pill hi">seu nível</span>' : ''}${!ok ? `<span class="pill">${lockWhy(st, e)}</span>` : ''}${ALT[id] || ALT_OF[id] ? `<span class="pill">reveza com ${esc(LIB[ALT[id] || ALT_OF[id]].n)}</span>` : ''}<span class="pill">≈ ${Math.round(exKcalMin(st, id))} kcal por minuto</span></div>
+      <div class="wrap" style="align-items:center"><h3>${esc(e.n)}</h3>${isCur ? '<span class="pill hi">seu nível</span>' : ''}${!ok ? `<span class="pill">${lockWhy(st, e)}</span>` : ''}${ALT[id] || ALT_OF[id] ? `<span class="pill">reveza com ${esc(LIB[ALT[id] || ALT_OF[id]].n)}</span>` : ''}</div>
       <ul class="pl-cues small">${e.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${e.seg ? `<p class="small"><b>Segurança:</b> ${esc(e.seg)}</p>` : ''}
       ${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`; };
   if (UI.saber === 'musc') {
@@ -498,7 +498,7 @@ function viewSaber(st) {
     <p class="muted" style="max-width:68ch">Cada padrão tem uma escada. Você começa no primeiro degrau e o app sobe ou desce conforme você avalia os treinos.</p>
     ${frames}</div>
     ${groups}
-    <section class="stack"><h2>Aquecimento, volta à calma e pausas</h2><div class="lib">${extra.map(id => `<div class="libitem"><div class="libfig" data-fig="${id}"></div><h3>${esc(LIB[id].n)}</h3><span class="pill">≈ ${Math.round(exKcalMin(st, id))} kcal por minuto</span><ul class="pl-cues small">${LIB[id].cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`).join('')}</div></section>`;
+    <section class="stack"><h2>Aquecimento, volta à calma e pausas</h2><div class="lib">${extra.map(id => `<div class="libitem"><div class="libfig" data-fig="${id}"></div><h3>${esc(LIB[id].n)}</h3><ul class="pl-cues small">${LIB[id].cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`).join('')}</div></section>`;
 }
 const REF = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 // Faixas de IMC da OMS.
