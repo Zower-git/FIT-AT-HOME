@@ -44,7 +44,8 @@ function foodFields(pre, f) {
 // Marcação de um dia (Hoje e janela do dia na Agenda): data-sday = dia, data-skind = hab | bad
 const badRow = ([id, n], k, d) => `<label class="check"><input type="checkbox" data-sday="${k}" data-skind="bad" data-sid="${id}" ${d.bad && d.bad[id] ? 'checked' : ''}><span><b>${n}</b></span></label>`;
 const habRowDay = ([id, n], k, d) => `<label class="check"><input type="checkbox" data-sday="${k}" data-skind="hab" data-sid="${id}" ${d.hab && d.hab[id] ? 'checked' : ''}><span><b>${n}</b></span></label>`;
-const kcalTxt = (st, n) => n > 0 ? `≈ ${fmtInt(stepKcal(st, n))} kcal a mais do que ficar parado (estimativa)` : '';
+const kcal10 = n => fmtInt(Math.round(n / 10) * 10); // estimativa com erro de 20%+: não mostrar unidade
+const kcalTxt = (st, n) => n > 0 ? `Gasto estimado: uns ${kcal10(stepKcal(st, n))} kcal além de ficar parado.` : '';
 function viewSetup() {
   return `<div class="stack-lg" style="max-width:560px">
     <div class="stack"><p class="eyebrow">Começar</p><h1>Seu plano de 15 minutos</h1>
@@ -109,7 +110,7 @@ function viewHoje(st) {
       ${notes}
       ${doneToday ? '' : `<button class="btn primary big start-in" data-act="start">${startTxt}</button>`}
       <div class="wrap"><button class="btn" data-act="short">Versão de 7 min</button><button class="btn ghost" data-act="pausa">Pausa ativa de 2 min</button></div>
-      <p class="muted small">Esforço ${pT.rpe}.${sess.ret ? ' Ritmo de retomada.' : ''} Gasto estimado: ≈ ${workoutKcal(st, sess.items)} kcal a mais do que ficar parado.</p>
+      <p class="muted small">Esforço ${pT.rpe}.${sess.ret ? ' Ritmo de retomada.' : ''} Gasto estimado: uns ${kcal10(workoutKcal(st, sess.items))} kcal além de ficar parado.</p>
     </div>
   </section>
   <section class="stack" style="gap:0"><h2 style="padding-bottom:4px">${works.length} exercícios</h2>
@@ -201,8 +202,8 @@ function sheetDay(st, k) {
     ${planned && !ss.length ? `<button class="btn" data-act="exc:${k}">${st.excused.includes(k) ? 'Tirar justificativa' : 'Justificar falta (doença, viagem)'}</button>` : ''}
     ${future ? '' : `<label class="field">Passos <span class="muted" style="font-weight:500">meta: ${fmtInt(stepsTarget(st, k))}</span><input id="sh-steps" data-sday="${k}" type="number" inputmode="numeric" min="0" max="80000" placeholder="veja no celular" value="${d.steps || ''}"></label>
     <p class="muted small" id="sh-kcal">${kcalTxt(st, d.steps)}</p>
-    <details class="more"><summary><h3>Hábitos</h3><span class="pill num cnt">${habitScore(d)}/${HABITS.length}</span></summary>${HABITS.map(h => habRowDay(h, k, d)).join('')}</details>
-    <details class="more"><summary><h3>Fora do plano</h3><span class="pill num cnt">${badList(d).length}</span></summary>${BAD.map(b => badRow(b, k, d)).join('')}</details>`}`;
+    <details class="more"><summary><h3>Hábitos</h3><span class="pill num cnt" aria-label="${habitScore(d)} de ${HABITS.length} hábitos">${habitScore(d)}/${HABITS.length}</span></summary>${HABITS.map(h => habRowDay(h, k, d)).join('')}</details>
+    <details class="more"><summary><h3>Fora do plano</h3><span class="pill num cnt" aria-label="${badList(d).length} marcados">${badList(d).length}</span></summary>${BAD.map(b => badRow(b, k, d)).join('')}</details>`}`;
 }
 
 // ---------- Jornada ----------
@@ -480,7 +481,7 @@ function viewSaber(st) {
   const frames = `<label class="check" style="border:0"><input type="checkbox" id="in-frames" ${UI.frames ? 'checked' : ''}><span>Mostrar as posições paradas de cada movimento</span></label>`;
   const card = id => { const e = LIB[id], ok = allowed(st, id), rung = ALT_OF[id] || id, pat = Object.keys(LADDERS).find(p => LADDERS[p].includes(rung)), isCur = ok && pat && allowed(st, rung) && exFor(st, pat) === rung;
     return `<div class="libitem"><div class="libfig" data-fig="${id}"></div>
-      <div class="wrap" style="align-items:center"><h3>${esc(e.n)}</h3>${isCur ? '<span class="pill hi">seu nível</span>' : ''}${!ok ? `<span class="pill">${lockWhy(st, e)}</span>` : ''}${ALT[id] || ALT_OF[id] ? `<span class="pill">reveza com ${esc(LIB[ALT[id] || ALT_OF[id]].n)}</span>` : ''}<span class="pill">≈ ${fmt1(exKcalMin(st, id)).replace(',0', '')} kcal por minuto</span></div>
+      <div class="wrap" style="align-items:center"><h3>${esc(e.n)}</h3>${isCur ? '<span class="pill hi">seu nível</span>' : ''}${!ok ? `<span class="pill">${lockWhy(st, e)}</span>` : ''}${ALT[id] || ALT_OF[id] ? `<span class="pill">reveza com ${esc(LIB[ALT[id] || ALT_OF[id]].n)}</span>` : ''}<span class="pill">≈ ${Math.round(exKcalMin(st, id))} kcal por minuto</span></div>
       <ul class="pl-cues small">${e.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${e.seg ? `<p class="small"><b>Segurança:</b> ${esc(e.seg)}</p>` : ''}
       ${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`; };
   if (UI.saber === 'musc') {
@@ -497,7 +498,7 @@ function viewSaber(st) {
     <p class="muted" style="max-width:68ch">Cada padrão tem uma escada. Você começa no primeiro degrau e o app sobe ou desce conforme você avalia os treinos.</p>
     ${frames}</div>
     ${groups}
-    <section class="stack"><h2>Aquecimento, volta à calma e pausas</h2><div class="lib">${extra.map(id => `<div class="libitem"><div class="libfig" data-fig="${id}"></div><h3>${esc(LIB[id].n)}</h3><span class="pill">≈ ${fmt1(exKcalMin(st, id)).replace(',0', '')} kcal por minuto</span><ul class="pl-cues small">${LIB[id].cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`).join('')}</div></section>`;
+    <section class="stack"><h2>Aquecimento, volta à calma e pausas</h2><div class="lib">${extra.map(id => `<div class="libitem"><div class="libfig" data-fig="${id}"></div><h3>${esc(LIB[id].n)}</h3><span class="pill">≈ ${Math.round(exKcalMin(st, id))} kcal por minuto</span><ul class="pl-cues small">${LIB[id].cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${UI.frames ? `<div data-frames="${id}"></div>` : ''}</div>`).join('')}</div></section>`;
 }
 const REF = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 // Faixas de IMC da OMS.

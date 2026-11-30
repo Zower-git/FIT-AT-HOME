@@ -257,9 +257,10 @@ function render() {
 }
 // Voltar do celular (botão ou deslize) fecha a janela aberta em vez de sair da tela: abrir empurra uma entrada no histórico, fechar a desfaz.
 function openSheet(html) {
+  const first = !UI.ov, y = $('#sheet').scrollTop;
   UI.cfg = false; $('#sheet-wrap').classList.remove('mid'); $('#sheet').innerHTML = html; $('#sheet-wrap').hidden = false;
-  if (!UI.ov) { UI.ov = true; try { history.pushState({ ov: 1 }, ''); } catch (e) {} }
-  const f = $('#sheet button'); f && f.focus();
+  if (first) { UI.ov = true; try { history.pushState({ ov: 1 }, ''); } catch (e) {} const f = $('#sheet button'); f && f.focus(); }
+  else $('#sheet').scrollTop = y; // redesenho (marcar treino etc.) não joga o foco nem a rolagem de volta ao topo
 }
 function openCfg() { if (!Store.st) return; openSheet(sheetCfg(Store.st)); UI.cfg = true; $('#sheet-wrap').classList.add('mid'); }
 function hideSheet() { UI.cfg = false; $('#sheet-wrap').hidden = true; $('#sheet').innerHTML = ''; }
@@ -373,7 +374,7 @@ document.addEventListener('change', e => {
     if (t.id === 'sh-steps') { d.steps = Math.round(num(t.value)); const e = $('#sh-kcal'); if (e) e.textContent = kcalTxt(st, d.steps); }
     else { const o = d[t.dataset.skind] = d[t.dataset.skind] || {}; o[t.dataset.sid] = t.checked; }
     const det = t.closest('details'), cnt = det && det.querySelector('.cnt');
-    if (cnt) cnt.textContent = det.querySelectorAll('input:checked').length + (t.dataset.skind === 'hab' ? '/' + HABITS.length : '');
+    if (cnt) { const n = det.querySelectorAll('input:checked').length, hab = t.dataset.skind === 'hab'; cnt.textContent = n + (hab ? '/' + HABITS.length : ''); cnt.setAttribute('aria-label', hab ? `${n} de ${HABITS.length} hábitos` : `${n} marcados`); }
     evalBadges(st, today); return commit();
   }
   if (t.dataset.rest) {

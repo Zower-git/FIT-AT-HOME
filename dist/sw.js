@@ -1,6 +1,6 @@
 // Guarda o app para abrir sem internet. Com internet, busca sempre a versão nova primeiro.
 // O build troca o marcador de versão abaixo por um código do HTML, então cada versão nova apaga o cache antigo.
-const CACHE = 'virada15-b623ac69';
+const CACHE = 'virada15-f6ea3813';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // cache 'reload'/'no-cache': passa por cima do cache do navegador (o Pages guarda 10 min), senão a "versão nova" vinha velha.
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
