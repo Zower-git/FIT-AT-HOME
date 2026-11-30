@@ -90,9 +90,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chart .last{transform-box:fill-box;transform-origin:center}
 .view.enter .chart .last,.view.enter .badge.got .m,.view.enter .cal button.done,.view.enter .day.done b{animation:pop .5s var(--ease) .5s both}
 @keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.15)}100%{transform:none}}
-.hello{font-size:clamp(40px,10vw,64px);letter-spacing:0;line-height:.98}
-.hello > span{display:block}
-.hello .t2{color:var(--strong)}
 .check input.pop{animation:pop .42s var(--ease)}
 .pill svg{width:14px;height:14px}
 .fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
@@ -150,8 +147,12 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .rowbtn{width:calc(100% + 16px);margin-inline:-8px;padding-inline:8px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;border-radius:var(--r);cursor:pointer}
 .rowbtn:hover{background:var(--sel)}
 .chev{flex:none;width:10px;height:10px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg)}
+/* Número fixo (sem medidor): mesma fonte do placar, cor do texto. Usado onde não há meta a encher (Saber). */
+.fixo{font-size:clamp(120px,42vw,168px);line-height:.9;display:inline-block;color:var(--fg)}
+.fixo.sm{font-size:clamp(84px,26vw,112px)}
 .gauge.sm{font-size:clamp(84px,26vw,112px)}
 .placar .check{align-items:center}
+.placar .check:has(.small){align-items:flex-start}.placar .check:has(.small) input{margin-top:2px} /* item de duas linhas: marcador na primeira */
 /* Fita da semana: 7 dias como blocos; feito = cor cheia, sem treino = contorno cinza, planejado = contorno fino, hoje = anel. */
 .sq{display:flex;gap:2px;margin-block:6px}
 .sq button{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:10px;background:transparent;box-shadow:inset 0 0 0 2px var(--muted);color:var(--muted);cursor:pointer}
@@ -179,12 +180,12 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weigh
 .today-meta b{font-family:var(--display);font-stretch:62%;font-size:30px;font-weight:800;color:var(--fg);line-height:1;font-variant-numeric:tabular-nums}
 .today .btn.primary.big{width:100%}
 .today .btn:not(.primary):not(.ghost){background:var(--sel2)}
-@media (max-width:720px){.today{grid-template-columns:1fr;gap:12px;padding:10px 10px 14px}.today .hero-fig{order:0;aspect-ratio:7/4;max-height:190px;width:100%}.today-info{gap:8px;padding-inline:4px}.hello{font-size:clamp(36px,9.6vw,64px)}}
+@media (max-width:720px){.today{grid-template-columns:1fr;gap:12px;padding:10px 10px 14px}.today .hero-fig{order:0;aspect-ratio:7/4;max-height:190px;width:100%}.today-info{gap:8px;padding-inline:4px}}
 /* Botão do treino: no celular fica preso acima das abas, onde o polegar alcança; no computador fica no cartão. */
 .dock{display:none}
 @media (max-width:720px){#v-hoje:has(> .dock) .start-in{display:none}.dock{display:flex;position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(75px + env(safe-area-inset-bottom,0px));z-index:19;width:auto}#v-hoje:has(> .dock){padding-bottom:72px}[id^="v-"]{padding-top:14px}
   /* shortcut: 75px = altura das abas (63) + 12; se as abas mudarem de altura, mudar aqui também */
-  html{scroll-padding-bottom:150px}#v-hoje:has(input:focus) > .dock{display:none}
+  html{scroll-padding-bottom:150px}#v-hoje:has(input:not([type=checkbox]):focus) > .dock{display:none}
   body:has(#v-hoje:not([hidden]) > .dock) .toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
 .more > summary{display:flex;align-items:center;gap:12px;min-height:44px;padding-top:16px;cursor:pointer;list-style:none}
 .more > summary::-webkit-details-marker{display:none}
